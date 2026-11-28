@@ -352,4 +352,16 @@ export interface UpdateHealthApplicationRequest {
 export interface LinkHealthApplicationRequest {
     recordId: number | string | null;
 }
+/**
+ * Record types 4 (Vacunacion) and 5 (Desparasitacion): containers of a single
+ * application from the previous model. Kept in the catalog for the history,
+ * never created or offered again.
+ */
+export declare const VACCINATION_RECORD_TYPE_ID = 4;
+export declare const DEWORMING_RECORD_TYPE_ID = 5;
+export declare const APPLICATION_RECORD_TYPE_IDS: readonly number[];
+/** Longest `finalDiagnosis` (`ExpedienteClinico.DiagnosticoDefinitivo varchar(1000)`). */
+export declare const HEALTH_RECORD_FINAL_DIAGNOSIS_MAX_LENGTH = 1000;
+/** Longest file caption (`ExpedienteClinicoArchivo.Descripcion nvarchar(200)`). */
+export declare const HEALTH_RECORD_FILE_DESCRIPTION_MAX_LENGTH = 200;
 //# sourceMappingURL=health-record.d.ts.map

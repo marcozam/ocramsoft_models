@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.ClinicalCaseVisitErrorCode = exports.ClinicalCaseCloseErrorCode = exports.ClinicalCaseStatus = void 0;
+exports.CLINICAL_CASE_OUTCOME_MAX_LENGTH = exports.CLINICAL_CASE_DIAGNOSIS_MAX_LENGTH = exports.CLINICAL_CASE_TITLE_MAX_LENGTH = exports.ClinicalCaseVisitErrorCode = exports.ClinicalCaseCloseErrorCode = exports.ClinicalCaseStatus = void 0;
 /**
  * Veterinary vertical — clinical cases (CasoClinico): several visits of a pet
  * grouped under one problem ("Otitis bilateral"), opened on the first visit
@@ -48,4 +48,10 @@ var ClinicalCaseVisitErrorCode;
     /** The visit already belongs to another case; remove it from that one first. */
     ClinicalCaseVisitErrorCode["IN_OTHER_CASE"] = "CASE_VISIT_IN_OTHER_CASE";
 })(ClinicalCaseVisitErrorCode || (exports.ClinicalCaseVisitErrorCode = ClinicalCaseVisitErrorCode = {}));
+/** `CasoClinico.Titulo nvarchar(200)`. */
+exports.CLINICAL_CASE_TITLE_MAX_LENGTH = 200;
+/** `CasoClinico.DiagnosticoPresuntivo` / `DiagnosticoDefinitivo nvarchar(1000)`. */
+exports.CLINICAL_CASE_DIAGNOSIS_MAX_LENGTH = 1000;
+/** `CasoClinico.ResultadoCierre nvarchar(500)`. */
+exports.CLINICAL_CASE_OUTCOME_MAX_LENGTH = 500;
 //# sourceMappingURL=clinical-case.js.map

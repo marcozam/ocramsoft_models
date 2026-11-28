@@ -237,4 +237,10 @@ export declare enum ClinicalCaseVisitErrorCode {
     /** The visit already belongs to another case; remove it from that one first. */
     IN_OTHER_CASE = "CASE_VISIT_IN_OTHER_CASE"
 }
+/** `CasoClinico.Titulo nvarchar(200)`. */
+export declare const CLINICAL_CASE_TITLE_MAX_LENGTH = 200;
+/** `CasoClinico.DiagnosticoPresuntivo` / `DiagnosticoDefinitivo nvarchar(1000)`. */
+export declare const CLINICAL_CASE_DIAGNOSIS_MAX_LENGTH = 1000;
+/** `CasoClinico.ResultadoCierre nvarchar(500)`. */
+export declare const CLINICAL_CASE_OUTCOME_MAX_LENGTH = 500;
 //# sourceMappingURL=clinical-case.d.ts.map
