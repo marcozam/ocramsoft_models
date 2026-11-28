@@ -554,6 +554,17 @@ A suggestion never writes `ProductoPrincipioActivo` or the inventory unit by its
 | `Prescription.diagnosis?`, `printDiagnosis?` | The diagnosis printed under the patient (`Receta.Diagnostico`) and whether the sheet shows it (`ImprimirDiagnostico`, default true) |
 | `IssuePrescriptionRequest.diagnosis?`, `printDiagnosis?` | Same, when issuing |
 | `PRESCRIPTION_DIAGNOSIS_MAX_LENGTH` (1000) | Longest diagnosis |
+### Purchase presentations (v4.60.0 integration, v5.15.5 main, all optional)
+
+| Type | Notes |
+|---|---|
+| `ProductPresentation` (`product.ts`) | A unit a product is bought in: `id` (PublicId), `name`, `factor` (inventory units per presentation), `isDefault`, `isActive` |
+| `SaveProductPresentationRequest` (`product.ts`) | Create/update body: `name`, `factor`, `isDefault?` (true clears the previous default) |
+| `PresentationRef` (`purchase-order-preview.ts`) | `{ id, name, factor }` reference to a presentation |
+| `PurchaseSuggestionLine` | `inventoryUnit?`, `defaultPresentation?: PresentationRef \| null`; `onOrder` is in inventory units |
+| `PurchaseSupplierCost` | `presentation?: PresentationRef \| null` (latest purchase line); `unitCost` is per inventory unit |
+
+Expense (Gasto / GastoProgramado) line types are not shared here; their presentation fields live in the gateway and web.
 
 ## Breaking Change Log
 
