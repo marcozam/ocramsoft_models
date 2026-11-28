@@ -617,6 +617,28 @@ A suggestion never writes `ProductoPrincipioActivo` or the inventory unit by its
 | `IssuePrescriptionRequest.diagnosis?`, `printDiagnosis?` | Same, when issuing |
 | `PRESCRIPTION_DIAGNOSIS_MAX_LENGTH` (1000) | Longest diagnosis |
 
+### Pet entity (v5.21.0, `pet.ts`, new file)
+
+Moved from the gateway (`veterinarian/models/pet.ts`) and the web (`veterinarian/models/pet.models.ts`), which each had a copy that had drifted.
+
+| Export | Notes |
+|---|---|
+| `Pet` | The wire shape: `id: string` (PublicId), dates as `yyyy-MM-dd` strings, `reproductiveStatusId: ReproductiveStatus \| null`. The gateway widens `id` (optional on partial rows) and `dateOfBirth` (`Date` from the driver) locally |
+| `PetOwner` | `personId`, name parts, `isPrimary`, `phone`, `contactId` (`Contacto.PublicId`) |
+| `PetSearchResult` | `Pet` + `owner?: PetOwner \| null`; replaces both consumers' `PetSearchOwner`, which only redeclared `contactId` |
+| `Species` | `{ id: number; name }` |
+| `Breed` | `{ id: number; name; speciesId }` |
+| `PET_MICROCHIP_PATTERN`, `PET_TATTOO_MAX_LENGTH` (30), `PET_CAUSE_OF_DEATH_MAX_LENGTH` (500) | Column limits of `Mascotas` |
+
+### Clinical limits shared by both consumers (v5.21.0)
+
+| Export | File | Notes |
+|---|---|---|
+| `VACCINATION_RECORD_TYPE_ID` (4), `DEWORMING_RECORD_TYPE_ID` (5), `APPLICATION_RECORD_TYPE_IDS` | `health-record.ts` | Legacy application record types, never created or offered |
+| `HEALTH_RECORD_FINAL_DIAGNOSIS_MAX_LENGTH` (1000), `HEALTH_RECORD_FILE_DESCRIPTION_MAX_LENGTH` (200) | `health-record.ts` | |
+| `CLINICAL_CASE_TITLE_MAX_LENGTH` (200), `CLINICAL_CASE_DIAGNOSIS_MAX_LENGTH` (1000), `CLINICAL_CASE_OUTCOME_MAX_LENGTH` (500) | `clinical-case.ts` | |
+| `MEDICAL_TEST_CANCELLATION_NOTE_MAX_LENGTH` (300) | `medical-test.ts` | |
+
 ## Breaking Change Log
 
 | Change | Reason |

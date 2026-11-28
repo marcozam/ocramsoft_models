@@ -457,3 +457,6 @@ export interface MedicalTestAiInterpretation {
    */
   diagnosisReview: MedicalTestAiDiagnosisReview | null;
 }
+
+/** Longest cancellation note (`EstudioClinico.NotaCancelacion nvarchar(300)`). */
+export const MEDICAL_TEST_CANCELLATION_NOTE_MAX_LENGTH = 300;

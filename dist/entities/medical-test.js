@@ -7,4 +7,7 @@
  * /veterinarian/test-types and /veterinarian/tests.
  */
 Object.defineProperty(exports, "__esModule", { value: true });
+exports.MEDICAL_TEST_CANCELLATION_NOTE_MAX_LENGTH = void 0;
+/** Longest cancellation note (`EstudioClinico.NotaCancelacion nvarchar(300)`). */
+exports.MEDICAL_TEST_CANCELLATION_NOTE_MAX_LENGTH = 300;
 //# sourceMappingURL=medical-test.js.map
