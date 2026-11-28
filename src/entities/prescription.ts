@@ -89,6 +89,8 @@ export interface PrescriptionLine {
   catalogVersion?: number | null;
   /** `true` when the vet changed the proposed dose or unit. */
   doseModified?: boolean;
+  /** `TreatmentProtocolLine.id` the line was added from, when it was. */
+  protocolLineId?: string | null;
 }
 
 /**
