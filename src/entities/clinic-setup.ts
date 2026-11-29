@@ -138,4 +138,13 @@ export interface ClinicSetupFacts {
   clinicConfigured: boolean;
   /** At least one professional with a license number (cédula). */
   hasLicensedProfessional: boolean;
+  /**
+   * The responsable sanitario that ticks «Tus médicos y su cédula»: chosen in
+   * Empresa, or the only member who qualifies. Null while missing.
+   */
+  vetResponsible?: { userId: string; printedName: string; licenseNumber: string } | null;
+  /** Active team members (to ask whether the user works alone). */
+  activeStaffCount?: number;
+  /** Active members with the `vet` function and a cédula. */
+  licensedVetCount?: number;
 }

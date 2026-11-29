@@ -648,6 +648,14 @@ Moved from the gateway (`veterinarian/models/pet.ts`) and the web (`veterinarian
 
 `VetProfessional.isCurrentUser?: boolean`: set by `GET /veterinarian/professionals` on the signed-in user's row, so a client can preselect them (the session's user id is a PublicId; professionals carry the numeric `userId`).
 
+### Responsable sanitario from the team (v5.24.0)
+
+| Export | File | Notes |
+|---|---|---|
+| `CompanyConfig.vetUserId?` | `company-config.ts` | PublicId of the team member chosen as responsable sanitario; `PUT /config/company` accepts only an active member with the `vet` function and a cédula, `null` clears it |
+| `CompanyConfig.vetResponsible?`, `CompanyVetResponsible`, `CompanyVetResponsibleProblem` | `company-config.ts` | Read-only resolution: the chosen member or the only eligible one (`chosen: false`); `problem` when the chosen one stopped qualifying. `vetName` / `vetLicense` are served from it when it qualifies |
+| `ClinicSetupFacts.vetResponsible?`, `activeStaffCount?`, `licensedVetCount?` | `clinic-setup.ts` | «Tus médicos y su cédula» is done with a responsable; the counts let «Primeros pasos» ask whether the user works alone |
+
 ## Breaking Change Log
 
 | Change | Reason |
