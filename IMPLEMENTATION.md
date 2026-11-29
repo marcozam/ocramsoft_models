@@ -644,6 +644,10 @@ Moved from the gateway (`veterinarian/models/pet.ts`) and the web (`veterinarian
 | `CLINICAL_CASE_TITLE_MAX_LENGTH` (200), `CLINICAL_CASE_DIAGNOSIS_MAX_LENGTH` (1000), `CLINICAL_CASE_OUTCOME_MAX_LENGTH` (500) | `clinical-case.ts` | |
 | `MEDICAL_TEST_CANCELLATION_NOTE_MAX_LENGTH` (300) | `medical-test.ts` | |
 
+### Current user among the professionals (v5.23.0; main twin v5.15.8, `pet-record.ts`)
+
+`VetProfessional.isCurrentUser?: boolean`: set by `GET /veterinarian/professionals` on the signed-in user's row, so a client can preselect them (the session's user id is a PublicId; professionals carry the numeric `userId`).
+
 ## Breaking Change Log
 
 | Change | Reason |
