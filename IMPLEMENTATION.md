@@ -600,6 +600,15 @@ Moved from the gateway (`veterinarian/models/pet.ts`) and the web (`veterinarian
 
 `PurchaseOrderPreviewQuery.productIds?: number[]` (query `productIds=1,2,3`) and the `'added'` `PurchaseSuggestionFlag`: a product the user added is computed like the rest whatever the category filter, and its suggested quantity is at least one presentation (one unit without one).
 
+### Controlled medication cut 1 (main twin v5.15.12, all optional)
+
+| Type | Notes |
+|---|---|
+| `Product.riskGroup` / `activeIngredientId` / `activeIngredientName` | Sanitary control of the product (`PUT /products/:id/risk-group`); `null` = not controlled |
+| `SaleOrderItem.dispensing?: ControlledDispensingInput[]` | Controlled dispensing rows sent with a sale line; required on Group I |
+| `VetProfessional.isCurrentUser` | Set by `GET /veterinarian/professionals` on the signed-in user's row, to preselect the prescriber |
+| `SaleOrderItemDetail` | Sale line read with `details=true`, with `dispensing?: ControlledDispensing[]`; `SaleOrder.items` uses it |
+
 ## Breaking Change Log
 
 | Change | Reason |
