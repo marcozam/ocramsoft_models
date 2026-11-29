@@ -1,6 +1,6 @@
 {
   "name": "@ocramsoft/models",
-  "version": "5.15.8",
+  "version": "5.15.12",
   "description": "Shared TypeScript models for OcramSoft POS system",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",

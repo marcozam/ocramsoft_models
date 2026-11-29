@@ -588,7 +588,19 @@ Moved from the gateway (`veterinarian/models/pet.ts`) and the web (`veterinarian
 | `CLINICAL_CASE_TITLE_MAX_LENGTH` (200), `CLINICAL_CASE_DIAGNOSIS_MAX_LENGTH` (1000), `CLINICAL_CASE_OUTCOME_MAX_LENGTH` (500) | `clinical-case.ts` | |
 | `MEDICAL_TEST_CANCELLATION_NOTE_MAX_LENGTH` (300) | `medical-test.ts` | |
 
-### Controlled medication cut 1 (main twin v5.15.8, all optional)
+### Responsable sanitario from the team (v5.15.10, main twin of 5.24.0)
+
+| Export | File | Notes |
+|---|---|---|
+| `CompanyConfig.vetUserId?` | `company-config.ts` | PublicId of the team member chosen as responsable sanitario; `PUT /config/company` accepts only an active member with the `vet` function and a cédula, `null` clears it |
+| `CompanyConfig.vetResponsible?`, `CompanyVetResponsible`, `CompanyVetResponsibleProblem` | `company-config.ts` | Read-only resolution: the chosen member or the only eligible one (`chosen: false`); `problem` when the chosen one stopped qualifying. `vetName` / `vetLicense` are served from it when it qualifies |
+| `ClinicSetupFacts.vetResponsible?`, `activeStaffCount?`, `licensedVetCount?` | `clinic-setup.ts` | «Tus médicos y su cédula» is done with a responsable; the counts let «Primeros pasos» ask whether the user works alone |
+
+### Products added by hand to the purchase suggestion (v5.15.11; integration v5.25.0, `purchase-order-preview.ts`)
+
+`PurchaseOrderPreviewQuery.productIds?: number[]` (query `productIds=1,2,3`) and the `'added'` `PurchaseSuggestionFlag`: a product the user added is computed like the rest whatever the category filter, and its suggested quantity is at least one presentation (one unit without one).
+
+### Controlled medication cut 1 (main twin v5.15.12, all optional)
 
 | Type | Notes |
 |---|---|
