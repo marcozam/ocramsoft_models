@@ -168,6 +168,8 @@ export interface VetProfessional {
   signature?: string | null;
   hasSignature: boolean;
   isActive: boolean;
+  /** The professional is the signed-in user (GET /veterinarian/professionals). */
+  isCurrentUser?: boolean;
 }
 
 /** Body of PUT /veterinarian/professionals/{userId}; `''` clears a text, `signature: null` keeps, `clearSignature` removes it. */
