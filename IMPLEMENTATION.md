@@ -588,6 +588,14 @@ Moved from the gateway (`veterinarian/models/pet.ts`) and the web (`veterinarian
 | `CLINICAL_CASE_TITLE_MAX_LENGTH` (200), `CLINICAL_CASE_DIAGNOSIS_MAX_LENGTH` (1000), `CLINICAL_CASE_OUTCOME_MAX_LENGTH` (500) | `clinical-case.ts` | |
 | `MEDICAL_TEST_CANCELLATION_NOTE_MAX_LENGTH` (300) | `medical-test.ts` | |
 
+### Controlled medication cut 1 (main twin v5.15.8, all optional)
+
+| Type | Notes |
+|---|---|
+| `Product.riskGroup` / `activeIngredientId` / `activeIngredientName` | Sanitary control of the product (`PUT /products/:id/risk-group`); `null` = not controlled |
+| `SaleOrderItem.dispensing?: ControlledDispensingInput[]` | Controlled dispensing rows sent with a sale line; required on Group I |
+| `SaleOrderItemDetail` | Sale line read with `details=true`, with `dispensing?: ControlledDispensing[]`; `SaleOrder.items` uses it |
+
 ## Breaking Change Log
 
 | Change | Reason |
