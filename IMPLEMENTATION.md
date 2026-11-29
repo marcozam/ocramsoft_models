@@ -588,6 +588,10 @@ Moved from the gateway (`veterinarian/models/pet.ts`) and the web (`veterinarian
 | `CLINICAL_CASE_TITLE_MAX_LENGTH` (200), `CLINICAL_CASE_DIAGNOSIS_MAX_LENGTH` (1000), `CLINICAL_CASE_OUTCOME_MAX_LENGTH` (500) | `clinical-case.ts` | |
 | `MEDICAL_TEST_CANCELLATION_NOTE_MAX_LENGTH` (300) | `medical-test.ts` | |
 
+### Products added by hand to the purchase suggestion (v5.15.11; integration v5.25.0, `purchase-order-preview.ts`)
+
+`PurchaseOrderPreviewQuery.productIds?: number[]` (query `productIds=1,2,3`) and the `'added'` `PurchaseSuggestionFlag`: a product the user added is computed like the rest whatever the category filter, and its suggested quantity is at least one presentation (one unit without one).
+
 ## Breaking Change Log
 
 | Change | Reason |
