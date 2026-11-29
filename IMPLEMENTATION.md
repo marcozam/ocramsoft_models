@@ -656,6 +656,10 @@ Moved from the gateway (`veterinarian/models/pet.ts`) and the web (`veterinarian
 | `CompanyConfig.vetResponsible?`, `CompanyVetResponsible`, `CompanyVetResponsibleProblem` | `company-config.ts` | Read-only resolution: the chosen member or the only eligible one (`chosen: false`); `problem` when the chosen one stopped qualifying. `vetName` / `vetLicense` are served from it when it qualifies |
 | `ClinicSetupFacts.vetResponsible?`, `activeStaffCount?`, `licensedVetCount?` | `clinic-setup.ts` | «Tus médicos y su cédula» is done with a responsable; the counts let «Primeros pasos» ask whether the user works alone |
 
+### Products added by hand to the purchase suggestion (v5.25.0; main twin v5.15.9, `purchase-order-preview.ts`)
+
+`PurchaseOrderPreviewQuery.productIds?: number[]` (query `productIds=1,2,3`) and the `'added'` `PurchaseSuggestionFlag`: a product the user added is computed like the rest whatever the category filter, and its suggested quantity is at least one presentation (one unit without one).
+
 ## Breaking Change Log
 
 | Change | Reason |
