@@ -157,6 +157,11 @@ Extracted from the POS system's BE (`ocramsoft_gateway`) and FE (`lock-security-
 | `AttachCaseVisitRequest` / `ClinicalCaseVisitErrorCode` (4.57.0) | Body `{ recordId }` of POST /veterinarian/cases/{publicId}/visits (adds an already saved visit of the pet; the same visit twice is a no-op), removed with DELETE /veterinarian/cases/{publicId}/visits/{recordId}; both answer the consolidated `ClinicalCaseDetail`. A new case from an existing visit is POST /veterinarian/pets/{petId}/cases with `firstRecordId`. The 409's `errorCode`: `CASE_VISIT_OTHER_PET`, `CASE_CLOSED` (reopen first), `CASE_VISIT_IN_OTHER_CASE` (remove it from that case first) |
 | `HealthRecord.caseId/casePublicId/caseTitle`, `CreateHealthRecordRequest.caseId`, `Appointment.caseId/casePublicId/caseTitle`, `MedicalTestValue.copied` / `MedicalTestValueInput.copied` | v4.40.0: the case a visit or a follow-up appointment belongs to (the visit started from the appointment inherits it; a closed case refuses new visits and appointments), and the per-value "prefilled, not touched" flag |
 
+### `src/entities/clinical-case-timeline.ts` (v5.22.0; main twin v5.15.9)
+| Export | Notes |
+|---|---|
+| `ClinicalCaseTimeline` / `CaseTimelineEvent` (`kind`: `visit` \| `test` \| `prescription` \| `application` \| `diet`) | GET /veterinarian/cases/{publicId}/timeline: everything in the case, oldest first, built from its active visits. `visit` adds the owner's prior treatments; `test` the interpretation, `pending` and the numeric results out of range (`CaseTimelineOutOfRangeValue`); `prescription` its lines (`CaseTimelinePrescriptionLine`) and `cancelled`; `application` product, dose, quantity; `diet` only when first or changed (`changed`), with the dermatology elimination diet (`CaseTimelineEliminationDiet`) |
+
 ### `src/entities/customer-auth.ts`
 | Export | Notes |
 |---|---|
