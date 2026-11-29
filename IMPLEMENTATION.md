@@ -588,6 +588,14 @@ Moved from the gateway (`veterinarian/models/pet.ts`) and the web (`veterinarian
 | `CLINICAL_CASE_TITLE_MAX_LENGTH` (200), `CLINICAL_CASE_DIAGNOSIS_MAX_LENGTH` (1000), `CLINICAL_CASE_OUTCOME_MAX_LENGTH` (500) | `clinical-case.ts` | |
 | `MEDICAL_TEST_CANCELLATION_NOTE_MAX_LENGTH` (300) | `medical-test.ts` | |
 
+### Help assistant (v5.15.8, `assistant.ts`, new file)
+
+| Type | Notes |
+|---|---|
+| `AssistantChatRequest` | `POST /assistant/chat` body: `message`, optional `history` (`AssistantTurn[]`, oldest first) and `screen` (the app URL the user is on) |
+| `AssistantReply` | `text` (plain, steps as `1.` / `-` lines), `links` (`AssistantLink[]`: label + app route), `offer` (`AssistantOffer` or null: a module the plan lacks) |
+| `AssistantInterestRequest` | `POST /assistant/interest` body: the module code the user asked about («Me interesa») |
+
 ## Breaking Change Log
 
 | Change | Reason |

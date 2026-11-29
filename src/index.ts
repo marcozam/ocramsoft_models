@@ -43,5 +43,6 @@ export * from './entities/vet-settings';
 export * from './entities/account-features';
 export * from './entities/staff';
 export * from './entities/clinic-setup';
+export * from './entities/assistant';
 export * from './utils';
 export * from './auth';
