@@ -157,7 +157,7 @@ Extracted from the POS system's BE (`ocramsoft_gateway`) and FE (`lock-security-
 | `AttachCaseVisitRequest` / `ClinicalCaseVisitErrorCode` (4.57.0) | Body `{ recordId }` of POST /veterinarian/cases/{publicId}/visits (adds an already saved visit of the pet; the same visit twice is a no-op), removed with DELETE /veterinarian/cases/{publicId}/visits/{recordId}; both answer the consolidated `ClinicalCaseDetail`. A new case from an existing visit is POST /veterinarian/pets/{petId}/cases with `firstRecordId`. The 409's `errorCode`: `CASE_VISIT_OTHER_PET`, `CASE_CLOSED` (reopen first), `CASE_VISIT_IN_OTHER_CASE` (remove it from that case first) |
 | `HealthRecord.caseId/casePublicId/caseTitle`, `CreateHealthRecordRequest.caseId`, `Appointment.caseId/casePublicId/caseTitle`, `MedicalTestValue.copied` / `MedicalTestValueInput.copied` | v4.40.0: the case a visit or a follow-up appointment belongs to (the visit started from the appointment inherits it; a closed case refuses new visits and appointments), and the per-value "prefilled, not touched" flag |
 
-### `src/entities/clinical-case-timeline.ts` (v5.22.0; main twin v5.15.9)
+### `src/entities/clinical-case-timeline.ts` (v5.22.0; main twin v5.15.13)
 | Export | Notes |
 |---|---|
 | `ClinicalCaseTimeline` / `CaseTimelineEvent` (`kind`: `visit` \| `test` \| `prescription` \| `application` \| `diet`) | GET /veterinarian/cases/{publicId}/timeline: everything in the case, oldest first, built from its active visits. `visit` adds the owner's prior treatments; `test` the interpretation, `pending` and the numeric results out of range (`CaseTimelineOutOfRangeValue`); `prescription` its lines (`CaseTimelinePrescriptionLine`) and `cancelled`; `application` product, dose, quantity; `diet` only when first or changed (`changed`), with the dermatology elimination diet (`CaseTimelineEliminationDiet`) |
@@ -592,6 +592,27 @@ Moved from the gateway (`veterinarian/models/pet.ts`) and the web (`veterinarian
 | `HEALTH_RECORD_FINAL_DIAGNOSIS_MAX_LENGTH` (1000), `HEALTH_RECORD_FILE_DESCRIPTION_MAX_LENGTH` (200) | `health-record.ts` | |
 | `CLINICAL_CASE_TITLE_MAX_LENGTH` (200), `CLINICAL_CASE_DIAGNOSIS_MAX_LENGTH` (1000), `CLINICAL_CASE_OUTCOME_MAX_LENGTH` (500) | `clinical-case.ts` | |
 | `MEDICAL_TEST_CANCELLATION_NOTE_MAX_LENGTH` (300) | `medical-test.ts` | |
+
+### Responsable sanitario from the team (v5.15.10, main twin of 5.24.0)
+
+| Export | File | Notes |
+|---|---|---|
+| `CompanyConfig.vetUserId?` | `company-config.ts` | PublicId of the team member chosen as responsable sanitario; `PUT /config/company` accepts only an active member with the `vet` function and a cédula, `null` clears it |
+| `CompanyConfig.vetResponsible?`, `CompanyVetResponsible`, `CompanyVetResponsibleProblem` | `company-config.ts` | Read-only resolution: the chosen member or the only eligible one (`chosen: false`); `problem` when the chosen one stopped qualifying. `vetName` / `vetLicense` are served from it when it qualifies |
+| `ClinicSetupFacts.vetResponsible?`, `activeStaffCount?`, `licensedVetCount?` | `clinic-setup.ts` | «Tus médicos y su cédula» is done with a responsable; the counts let «Primeros pasos» ask whether the user works alone |
+
+### Products added by hand to the purchase suggestion (v5.15.11; integration v5.25.0, `purchase-order-preview.ts`)
+
+`PurchaseOrderPreviewQuery.productIds?: number[]` (query `productIds=1,2,3`) and the `'added'` `PurchaseSuggestionFlag`: a product the user added is computed like the rest whatever the category filter, and its suggested quantity is at least one presentation (one unit without one).
+
+### Controlled medication cut 1 (main twin v5.15.12, all optional)
+
+| Type | Notes |
+|---|---|
+| `Product.riskGroup` / `activeIngredientId` / `activeIngredientName` | Sanitary control of the product (`PUT /products/:id/risk-group`); `null` = not controlled |
+| `SaleOrderItem.dispensing?: ControlledDispensingInput[]` | Controlled dispensing rows sent with a sale line; required on Group I |
+| `VetProfessional.isCurrentUser` | Set by `GET /veterinarian/professionals` on the signed-in user's row, to preselect the prescriber |
+| `SaleOrderItemDetail` | Sale line read with `details=true`, with `dispensing?: ControlledDispensing[]`; `SaleOrder.items` uses it |
 
 ## Breaking Change Log
 

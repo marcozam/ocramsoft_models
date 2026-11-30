@@ -16,6 +16,24 @@ export interface CompanyFiscalIdentity {
   ownRfcs: string[];
 }
 
+/** Why a chosen responsable sanitario no longer qualifies. */
+export type CompanyVetResponsibleProblem = 'not-found' | 'inactive' | 'not-vet' | 'no-license';
+
+/** The team member printed as responsable sanitario on the clinic's documents. */
+export interface CompanyVetResponsible {
+  /** PublicId of the member (`StaffMember.userPublicId`). */
+  userId: string;
+  /** Professional printed name. */
+  printedName: string;
+  licenseNumber: string | null;
+  specialty?: string | null;
+  specialtyLicenseNumber?: string | null;
+  /** false: nobody was chosen and this is the only eligible member. */
+  chosen: boolean;
+  /** Set when the chosen member stopped qualifying; documents keep the stored text. */
+  problem?: CompanyVetResponsibleProblem | null;
+}
+
 /**
  * The business running the system, stored in the gateway `config/company`
  * document and exposed through `/config`. Its fiscal data (RFC, razón social,
@@ -32,6 +50,20 @@ export interface CompanyConfig {
   vetName?: string | null;
   /** Cédula profesional of `vetName`; null until configured. */
   vetLicense?: string | null;
+  /**
+   * PublicId of the team member chosen as responsable sanitario (Sistema ›
+   * Equipo). A `PUT /config/company` accepts only an active member with the
+   * `vet` function and a cédula; `null` clears the choice, omitted keeps it.
+   * When set and eligible, `vetName` / `vetLicense` are served from that
+   * member's professional data instead of the stored text.
+   */
+  vetUserId?: string | null;
+  /**
+   * The responsable sanitario as resolved on read: the chosen member, or the
+   * only eligible one when none was chosen (`chosen: false`). Read-only; null
+   * when nobody qualifies.
+   */
+  vetResponsible?: CompanyVetResponsible | null;
   /**
    * Download URL of the clinic's logo, printed on letterhead documents; null
    * until one is uploaded. Set through `POST /config/company/logo`, never by

@@ -41,6 +41,12 @@ export interface PurchaseOrderPreviewQuery
   supplierId?: string;
   /** Cut-off date (YYYY-MM-DD); defaults to today in the business timezone. */
   asOfDate?: string;
+  /**
+   * Products added by hand (sent as `productIds=1,2,3`): computed like the
+   * rest whatever the category filter, flagged `added` and ordered at least
+   * one presentation (one unit without one).
+   */
+  productIds?: number[];
 }
 
 export type PurchaseSuggestionFlag =
@@ -53,7 +59,9 @@ export type PurchaseSuggestionFlag =
   /** Stock below zero: sold without stock registered, worth a count. */
   | 'negative-stock'
   /** The proposed supplier is marked inactive. */
-  | 'inactive-supplier';
+  | 'inactive-supplier'
+  /** Added by hand: ordered at least one presentation even when Q is 0. */
+  | 'added';
 
 /** A purchase presentation as referenced from another record. */
 export interface PresentationRef {
