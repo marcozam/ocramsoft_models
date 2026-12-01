@@ -14,6 +14,8 @@
 //        branch's StockMinimo / StockMaximo
 //   Q  = max(0, T − (onHand + onOrder))
 
+import type { PurchaseOrderRef } from './purchase-order';
+
 /** Tunable inputs of the formula. Every field is optional on the request. */
 export interface PurchaseOrderPreviewParameters {
   /** Days of stock the order must cover after it arrives. Default 30. */
@@ -112,8 +114,10 @@ export interface PurchaseSuggestionLine {
   targetStock: number;
 
   onHand: number;
-  /** In inventory units. */
+  /** In inventory units: expenses not yet received plus open purchase orders. */
   onOrder: number;
+  /** The oldest open purchase order waiting for this product, if any. */
+  openOrder?: PurchaseOrderRef | null;
   /** onHand + onOrder. */
   inventoryPosition: number;
   minStock: number | null;
