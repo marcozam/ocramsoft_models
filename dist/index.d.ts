@@ -35,6 +35,7 @@ export * from './entities/medical-test';
 export * from './entities/health-record';
 export * from './entities/clinical-case';
 export * from './entities/clinical-case-timeline';
+export * from './entities/clinical-case-ai-analysis';
 export * from './entities/pet-record';
 export * from './entities/pet';
 export * from './entities/booking';
