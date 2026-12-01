@@ -267,6 +267,15 @@ Extracted from the POS system's BE (`ocramsoft_gateway`) and FE (`lock-security-
 | `PurchaseSuggestionLine` | Per product: sales per period, forecast, safety stock, target, on hand/on order, suggested quantity, cost and flags |
 | `PurchaseSupplierCost` / `PurchaseSuggestionFlag` | Latest purchase cost per supplier; line warnings |
 
+### `src/entities/purchase-order.ts` (v5.16.1)
+| Export | Notes |
+|---|---|
+| `PurchaseOrderCreateRequest` / `PurchaseOrderUpdateRequest` / `PurchaseOrderLineInput` | Body of POST /purchasing/orders and PUT /purchasing/orders/:id (lines in purchased units, cost per purchased unit before taxes, null = no price) |
+| `PurchaseOrderListQuery` / `PurchaseOrderListStatus` | Query of GET /purchasing/orders (`open`, `received`, `cancelled`, branch, supplier, saved between) |
+| `PurchaseOrderSummary` / `PurchaseOrderStatus` | List row: folio, supplier, branch, dates, derived status (`sent`, `partial`, `received`, `closed`, `cancelled`), `late`, totals |
+| `PurchaseOrder` / `PurchaseOrderLine` / `PurchaseOrderExpense` | One order with ordered / received / pending per product (inventory units) and the expenses that received it |
+| `PurchaseOrderRef` | The oldest open order waiting for a product: `PurchaseSuggestionLine.openOrder` |
+
 ### `src/http/api-response.ts`
 | Export | Notes |
 |---|---|
