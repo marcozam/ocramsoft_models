@@ -686,3 +686,9 @@ Moved from the gateway (`veterinarian/models/pet.ts`) and the web (`veterinarian
 |---|---|
 | `CompanyConfig` | `razonSocial`, `rfc`, `taxRegime` and `razonSocialId` removed: billing is the only fiscal record. Read `fiscal` instead |
 | `CompanyFiscalIdentity` (new) | The main razón social in billing, filled in by the gateway on `GET /config/company` and `/config` |
+
+### `src/entities/clinical-case-ai-analysis.ts` (v5.27.0)
+
+| Type | Use |
+|---|---|
+| `ClinicalCaseAiAnalysis` | POST /veterinarian/cases/{publicId}/ai-analysis («Analizar caso»): summary, `treatmentResponses` (`CaseAiTreatmentResponse`, `outcome` improved \| no_change \| worse \| unknown), `diagnoses` (`CaseAiDiagnosis`, catalog `diagnosisId` or free text, `likelihood` high \| medium \| low), `missingTests` / `missingData` (`CaseAiSuggestion`), `limitedData`. Every item cites timeline events (`CaseAiEvidence`). Never medicines or doses; not stored. |
