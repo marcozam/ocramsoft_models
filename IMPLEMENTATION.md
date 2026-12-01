@@ -449,8 +449,8 @@ In 5.15.3 (formatted instructions, main line; 5.16.0 on integration): `PRESCRIPT
 
 | Type | Notes |
 |---|---|
-| `AccountFeaturesConfig` | Settings key `features` (`GET/PUT /config/features`, also in `GET /config`). `onlineStore`: the account uses the online store; off hides every store reference in the web (product switch, «En línea» tag and filter, Meta export) and the Meta export answers 404. `onlineStoreAvailable` (read-only): false in the pool, where `onlineStore` is always false. `cashSessions` (5.9.0 on main, 5.8.0 on integration, optional, absent = on): «corte de caja»; off, the web opens the cashier's session on its own at $0 and never asks to close it |
-| `SaveAccountFeaturesConfigRequest` | `PUT /config/features` body (ADMIN); only the switches sent change, at least one |
+| `AccountFeaturesConfig` | Settings key `features` (`GET/PUT /config/features`, also in `GET /config`). `onlineStore`: the account uses the online store; off hides every store reference in the web (product switch, «En línea» tag and filter, Meta export) and the Meta export answers 404. `onlineStoreAvailable` (read-only): false in the pool, where `onlineStore` is always false. `cashSessions` (5.9.0 on main, 5.8.0 on integration, optional, absent = on): «corte de caja»; off, the web opens the cashier's session on its own at $0 and never asks to close it. `orderNotificationEmails` (5.16.0, optional): addresses e-mailed when the online store receives an order; empty = none |
+| `SaveAccountFeaturesConfigRequest` | `PUT /config/features` body (ADMIN); only the fields sent change, at least one |
 
 ### Active ingredient suggestions (v4.59.10, main line, `dose-reference.ts`)
 
