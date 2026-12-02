@@ -173,6 +173,9 @@ Extracted from the POS system's BE (`ocramsoft_gateway`) and FE (`lock-security-
 | `CustomerGuestGrant` | `{ token, expiresIn }` — guest grant: places an order and reads its status, never the saved addresses or cards; same answer whether or not the phone has a customer (v5.4.0) |
 | `CustomerOtpVerifyResponse` | `{ customer }` + either the access grant (existing customer) or `registrationToken`/`registrationExpiresIn` (unknown phone — only authorizes register) |
 | `RegisterCustomerRequest` | `{ name }` — creates the customer for the OTP-verified phone and returns the access grant |
+| `CustomerFirebaseVerifyRequest` | `{ idToken, rememberDevice?, deviceName? }` — POST /customer-auth/firebase/verify: the phone proven by SMS with Firebase Phone Auth (v5.17.0) |
+| `CustomerDeviceGrant` | `{ deviceToken, deviceExpiresAt }` — remembered device: `rememberDevice: true` on otp/verify, firebase/verify or register adds it to the grant; the storefront exchanges it for a customer token on the next visit without another code. Rotated on every exchange; `deviceExpiresAt` is fixed from the moment the phone was proven (v5.17.0) |
+| `CustomerDeviceTokenRequest` / `CustomerDeviceRefreshResponse` / `CustomerDeviceRefusal` | `{ deviceToken }` → `CustomerTokenGrant & CustomerDeviceGrant` — POST /customer-auth/device/refresh and /device/revoke; refusals `device_retry` (another tab rotated it: read the newest and retry), `device_expired`, `device_revoked`, `device_unknown` (v5.17.0) |
 
 ### `src/entities/booking.ts`
 | Export | Notes |
