@@ -1,4 +1,4 @@
-import type { CaseVisitEvolution } from './clinical-case';
+import type { CaseProgress, CaseVisitEvolution, ClinicalCaseDetail } from './clinical-case';
 /**
  * GET /veterinarian/cases/{publicId}/timeline: everything that happened in a
  * clinical case, in one date-ordered list (oldest first). Built from the
@@ -95,5 +95,15 @@ export interface CaseTimelineDietEvent extends CaseTimelineEventBase {
     changed: boolean;
 }
 export type CaseTimelineEvent = CaseTimelineVisitEvent | CaseTimelineTestEvent | CaseTimelinePrescriptionEvent | CaseTimelineApplicationEvent | CaseTimelineDietEvent;
+/**
+ * GET /veterinarian/cases/{publicId}/overview: what the case page draws, from
+ * one read of the case and of its progress (the three reads of
+ * `/cases/{publicId}`, `/progress` and `/timeline` in one answer).
+ */
+export interface ClinicalCaseOverview {
+    case: ClinicalCaseDetail;
+    progress: CaseProgress;
+    timeline: ClinicalCaseTimeline;
+}
 export {};
 //# sourceMappingURL=clinical-case-timeline.d.ts.map

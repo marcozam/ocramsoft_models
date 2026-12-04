@@ -692,3 +692,9 @@ Moved from the gateway (`veterinarian/models/pet.ts`) and the web (`veterinarian
 | Type | Use |
 |---|---|
 | `ClinicalCaseAiAnalysis` | POST /veterinarian/cases/{publicId}/ai-analysis («Analizar caso»): summary, `treatmentResponses` (`CaseAiTreatmentResponse`, `outcome` improved \| no_change \| worse \| unknown), `diagnoses` (`CaseAiDiagnosis`, catalog `diagnosisId` or free text, `likelihood` high \| medium \| low), `missingTests` / `missingData` (`CaseAiSuggestion`), `limitedData`. Every item cites timeline events (`CaseAiEvidence`). Never medicines or doses; not stored. |
+
+### Clinical case page in one read (v5.28.0, `clinical-case-timeline.ts`)
+
+| Type | Use |
+|---|---|
+| `ClinicalCaseOverview` | GET /veterinarian/cases/{publicId}/overview: `case` (`ClinicalCaseDetail`), `progress` (`CaseProgress`) and `timeline` (`ClinicalCaseTimeline`) built from one read of the case and of its progress. The separate endpoints stay |
