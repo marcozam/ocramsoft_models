@@ -244,6 +244,19 @@ Extracted from the POS system's BE (`ocramsoft_gateway`) and FE (`lock-security-
 | `RegisterSalePaymentsRequest` / `RegisterSalePaymentsData` | Payments to an existing sale, an «abono» (POST /pos/sale/:saleId/payments). 5.7.0: `sessionId?` optional (omitted = the caller's open cash session); the response adds `totalPaid?`, `balance?`, `sessionId?` (session PublicId) |
 | `SessionReceivedPayment` | 5.7.0: an abono received in a cash session (GET /pos/sale/session/:sessionId/payments): `{ paymentId, dateTime, type, amount, received?, saleId, folioNumber, saleDateTime, customerName, saleTotal, saleBalance }` |
 
+### `src/entities/sale-return.ts` (v5.19.0)
+Partial returns of a POS sale; a cancellation is the return of everything left (same engine).
+
+| Export | Notes |
+|---|---|
+| `SaleReturnReason` | 1 DEFECTIVE, 2 NOT_WANTED, 3 WRONG_PRODUCT, 4 WRONG_CHARGE, 5 OTHER (needs a note) |
+| `SaleReturnOptions` / `ReturnableSaleItem` / `RefundableMethod` | GET /pos/sale/:saleId/returnable: each line with what earlier returns took (`controlled` = only whole), and per method what was paid, refunded and is `available` |
+| `CreateSaleReturnRequest` / `SaleReturnItemInput` / `SaleRefundInput` | POST /pos/sale/:saleId/returns: items (`restock` false = shrinkage), reason, note, refunds per method (positive), password |
+| `SaleReturn` / `SaleReturnLine` / `CreateSaleReturnResult` | A return (folio per branch, `total` value, `refund` money given back) and the sale after it; GET /pos/sale/:saleId/returns lists them |
+| `saleReturnLineValue(item, quantity)` | A line's share of its amount, the last units take the rest (the rule of `SALES_CreateReturn`) |
+| `saleRefundAmount(sale, value)` | Money given back: `min(value, max(0, totalPaid - (total - value)))` |
+| `SALE_STATUS_PARTIALLY_RETURNED` (40104), `SALE_STATUS_RETURNED` (40105) | External statuses set by returns |
+
 ### `src/entities/sale-report.ts` (v4.3.0)
 | Export | Notes |
 |---|---|
