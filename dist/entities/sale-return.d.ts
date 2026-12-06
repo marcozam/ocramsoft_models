@@ -42,6 +42,13 @@ export interface SaleReturnOptions {
     total: number;
     totalPaid: number;
     isCancelled: boolean;
+    /**
+     * true while the sale's own corte (its cashier's session) is still open:
+     * it may be cancelled in one step (void), everything refunded the way it
+     * was paid and every stock product back. Once that corte closes, the whole
+     * sale goes back through the return flow.
+     */
+    canVoid?: boolean;
     items: ReturnableSaleItem[];
     methods: RefundableMethod[];
 }

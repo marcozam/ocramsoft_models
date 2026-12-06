@@ -250,7 +250,7 @@ Partial returns of a POS sale; a cancellation is the return of everything left (
 | Export | Notes |
 |---|---|
 | `SaleReturnReason` | 1 DEFECTIVE, 2 NOT_WANTED, 3 WRONG_PRODUCT, 4 WRONG_CHARGE, 5 OTHER (needs a note) |
-| `SaleReturnOptions` / `ReturnableSaleItem` / `RefundableMethod` | GET /pos/sale/:saleId/returnable: each line with what earlier returns took (`controlled` = only whole, `managesStock` false = a service, never back to stock), and per method what was paid, refunded and is `available` |
+| `SaleReturnOptions` / `ReturnableSaleItem` / `RefundableMethod` | GET /pos/sale/:saleId/returnable: each line with what earlier returns took (`controlled` = only whole, `managesStock` false = a service, never back to stock), and per method what was paid, refunded and is `available`; `canVoid` = the sale's corte is still open, so «Cancelar venta» voids it in one step |
 | `CreateSaleReturnRequest` / `SaleReturnItemInput` / `SaleRefundInput` | POST /pos/sale/:saleId/returns: items (`restock` false = shrinkage), reason, note, refunds per method (positive), password |
 | `SaleReturn` / `SaleReturnLine` / `CreateSaleReturnResult` | A return (folio per branch, `total` value, `refund` money given back) and the sale after it; GET /pos/sale/:saleId/returns lists them |
 | `saleReturnLineValue(item, quantity)` | A line's share of its amount, the last units take the rest (the rule of `SALES_CreateReturn`) |
