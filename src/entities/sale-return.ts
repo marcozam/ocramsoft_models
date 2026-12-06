@@ -27,6 +27,8 @@ export interface ReturnableSaleItem {
    * still left), because a dispensing row cannot be split.
    */
   controlled?: boolean;
+  /** false for a service (its category keeps no stock): it never goes back to stock. */
+  managesStock: boolean;
 }
 
 /** Money paid with one method, net of earlier refunds: the most a refund can give back in it. */
