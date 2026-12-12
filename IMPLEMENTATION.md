@@ -656,3 +656,9 @@ Moved from the gateway (`veterinarian/models/pet.ts`) and the web (`veterinarian
 |---|---|
 | `CompanyConfig` | `razonSocial`, `rfc`, `taxRegime` and `razonSocialId` removed: billing is the only fiscal record. Read `fiscal` instead |
 | `CompanyFiscalIdentity` (new) | The main razón social in billing, filled in by the gateway on `GET /config/company` and `/config` |
+
+### Clinical case page in one read (v5.20.1, `clinical-case-timeline.ts`)
+
+| Type | Use |
+|---|---|
+| `ClinicalCaseOverview` | GET /veterinarian/cases/{publicId}/overview: `case` (`ClinicalCaseDetail`), `progress` (`CaseProgress`) and `timeline` (`ClinicalCaseTimeline`) built from one read of the case and of its progress. It replaces the separate `/progress` and `/timeline` reads |
