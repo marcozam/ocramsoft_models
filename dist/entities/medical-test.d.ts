@@ -119,6 +119,12 @@ export interface MedicalTestValue {
      * and the case progress greys it out).
      */
     copied?: boolean;
+    /**
+     * Study values only: the option a single-option result is expected to hold
+     * (`CatAtributosSalud.OpcionNormal`, e.g. `NEGATIVO` on a rapid test). The
+     * printed report shows it as the reference and flags a different value.
+     */
+    normalOption?: string | null;
 }
 /**
  * Who produces the results: `internal` — the vet captures them;
