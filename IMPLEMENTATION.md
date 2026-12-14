@@ -662,3 +662,9 @@ Moved from the gateway (`veterinarian/models/pet.ts`) and the web (`veterinarian
 | Type | Use |
 |---|---|
 | `ClinicalCaseOverview` | GET /veterinarian/cases/{publicId}/overview: `case` (`ClinicalCaseDetail`), `progress` (`CaseProgress`) and `timeline` (`ClinicalCaseTimeline`) built from one read of the case and of its progress. It replaces the separate `/progress` and `/timeline` reads |
+
+### Expected option of a test value (v5.20.2, `medical-test.ts`)
+
+| Type | Use |
+|---|---|
+| `MedicalTestValue.normalOption` | Optional. The option a single-option study result is expected to hold (`CatAtributosSalud.OpcionNormal`, `NEGATIVO` on the rapid FIV / FeLV, 4Dx and Parvovirus / Distemper tests). The printed test report shows it as the reference and flags a different value |
