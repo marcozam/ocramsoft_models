@@ -668,3 +668,9 @@ Moved from the gateway (`veterinarian/models/pet.ts`) and the web (`veterinarian
 | Type | Use |
 |---|---|
 | `MedicalTestValue.normalOption` | Optional. The option a single-option study result is expected to hold (`CatAtributosSalud.OpcionNormal`, `NEGATIVO` on the rapid FIV / FeLV, 4Dx and Parvovirus / Distemper tests). The printed test report shows it as the reference and flags a different value |
+
+### Clinical case AI analysis (v5.20.3, `clinical-case-ai-analysis.ts`)
+
+| Type | Use |
+|---|---|
+| `ClinicalCaseAiAnalysis` | POST /veterinarian/cases/{publicId}/ai-analysis («Analizar caso»): summary, `treatmentResponses` (`CaseAiTreatmentResponse`, `outcome` improved \| no_change \| worse \| unknown), `diagnoses` (`CaseAiDiagnosis`, catalog `diagnosisId` or free text, `likelihood` high \| medium \| low), `missingTests` / `missingData` (`CaseAiSuggestion`), `limitedData`. Every item cites timeline events (`CaseAiEvidence`). Never medicines or doses; not stored. |
