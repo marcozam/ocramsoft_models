@@ -674,3 +674,10 @@ Moved from the gateway (`veterinarian/models/pet.ts`) and the web (`veterinarian
 | Type | Use |
 |---|---|
 | `ClinicalCaseAiAnalysis` | POST /veterinarian/cases/{publicId}/ai-analysis («Analizar caso»): summary, `treatmentResponses` (`CaseAiTreatmentResponse`, `outcome` improved \| no_change \| worse \| unknown), `diagnoses` (`CaseAiDiagnosis`, catalog `diagnosisId` or free text, `likelihood` high \| medium \| low), `missingTests` / `missingData` (`CaseAiSuggestion`), `limitedData`. Every item cites timeline events (`CaseAiEvidence`). Never medicines or doses; not stored. |
+
+### Accountant role (v5.21.0, `user.ts`, `auth/permissions.ts`)
+
+| Type | Use |
+|---|---|
+| `UserRole.ACCOUNTANT` | `accountant`, «Contador»: the account's external accountant. Sees issued and received invoices and works on the monthly declaration; never stamps, cancels or touches seals, the e.firma or another module |
+| `Permission.BILLING_DECLARATIONS_READ` / `_PREPARE` | Feature `billing.declarations`: see the monthly declarations; classify received invoices, adjust the fiscal profile and confirm a declaration (SIOS_AUTH `54_Upgrade_RolContador`) |
