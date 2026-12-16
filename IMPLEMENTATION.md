@@ -704,3 +704,10 @@ Moved from the gateway (`veterinarian/models/pet.ts`) and the web (`veterinarian
 | Type | Use |
 |---|---|
 | `MedicalTestValue.normalOption` | Optional. The option a single-option study result is expected to hold (`CatAtributosSalud.OpcionNormal`, `NEGATIVO` on the rapid FIV / FeLV, 4Dx and Parvovirus / Distemper tests). The printed test report shows it as the reference and flags a different value |
+
+### Signature of a team member (v5.30.0, `staff.ts`)
+
+| Type | Use |
+|---|---|
+| `StaffProfessional.signature` | Optional. The saved signature (data URL), only in GET /staff/{userPublicId}, so the edit screen opens with it; lists send just `hasSignature` |
+| `StaffCreateRequest.professional.clearSignature` | Optional. On PUT, removes the saved signature. Without it, an omitted `signature` keeps the saved one |
