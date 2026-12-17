@@ -9,5 +9,7 @@ var UserRole;
     UserRole["LOCK"] = "lock";
     UserRole["MANAGER"] = "manager";
     UserRole["CUSTOMER"] = "customer";
+    /** The account's external accountant: billing reads and the monthly declaration. */
+    UserRole["ACCOUNTANT"] = "accountant";
 })(UserRole || (exports.UserRole = UserRole = {}));
 //# sourceMappingURL=user.js.map
