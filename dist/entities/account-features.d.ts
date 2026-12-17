@@ -23,7 +23,12 @@ export interface AccountFeaturesConfig {
      * payments still belong to that session. Absent means on.
      */
     cashSessions?: boolean;
+    /**
+     * Addresses e-mailed when the online store receives an order (every payment
+     * method, as soon as it is placed). Empty or absent: no e-mail is sent.
+     */
+    orderNotificationEmails?: string[];
 }
-/** Only the switches sent are changed; at least one is required. */
-export type SaveAccountFeaturesConfigRequest = Partial<Pick<AccountFeaturesConfig, 'onlineStore' | 'cashSessions'>>;
+/** Only the fields sent are changed; at least one is required. */
+export type SaveAccountFeaturesConfigRequest = Partial<Pick<AccountFeaturesConfig, 'onlineStore' | 'cashSessions' | 'orderNotificationEmails'>>;
 //# sourceMappingURL=account-features.d.ts.map
