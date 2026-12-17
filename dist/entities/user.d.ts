@@ -5,7 +5,9 @@ export declare enum UserRole {
     USER = "user",
     LOCK = "lock",
     MANAGER = "manager",
-    CUSTOMER = "customer"
+    CUSTOMER = "customer",
+    /** The account's external accountant: billing reads and the monthly declaration. */
+    ACCOUNTANT = "accountant"
 }
 /**
  * How a user gets in today: password (has one) · invited (none, the

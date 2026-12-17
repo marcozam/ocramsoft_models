@@ -61,6 +61,7 @@ export declare const Feature: {
     readonly BILLING_FIEL: "billing.fiel";
     readonly BILLING_RECEIVED: "billing.received";
     readonly BILLING_ISSUED: "billing.issued";
+    readonly BILLING_DECLARATIONS: "billing.declarations";
     readonly PRODUCTION_RECIPES: "production.recipes";
     readonly PRODUCTION_ORDERS: "production.orders";
     readonly REPORTS_SALES_SUMMARY: "reports.sales_summary";
@@ -163,6 +164,8 @@ export declare const Permission: {
     readonly BILLING_RECEIVED_LINK: "billing.received.link";
     readonly BILLING_ISSUED_READ: "billing.issued.read";
     readonly BILLING_ISSUED_LINK: "billing.issued.link";
+    readonly BILLING_DECLARATIONS_READ: "billing.declarations.read";
+    readonly BILLING_DECLARATIONS_PREPARE: "billing.declarations.prepare";
     readonly PRODUCTION_RECIPES_READ: "production.recipes.read";
     readonly PRODUCTION_RECIPES_MANAGE: "production.recipes.manage";
     readonly PRODUCTION_ORDERS_READ: "production.orders.read";
