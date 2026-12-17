@@ -17,6 +17,29 @@ export interface CustomerOtpVerifyRequest {
     phone: string;
     /** The 6-digit code received over WhatsApp. */
     code: string;
+    /** Remember this browser: the grant also carries a `deviceToken`. */
+    rememberDevice?: boolean;
+    /** «Safari en iPhone», shown to staff next to the remembered device. */
+    deviceName?: string;
+}
+/** Request body for POST /customer-auth/firebase/verify. */
+export interface CustomerFirebaseVerifyRequest {
+    /** Firebase ID token of the phone sign-in the storefront just completed. */
+    idToken: string;
+    rememberDevice?: boolean;
+    deviceName?: string;
+}
+/**
+ * A remembered browser: where the customer proved the phone and asked to be
+ * remembered. The storefront keeps `deviceToken` (never sent anywhere but
+ * POST /customer-auth/device/refresh and /device/revoke) and exchanges it for
+ * a customer token on the next visit, without another code. Every exchange
+ * returns a NEW device token: the previous one stops working.
+ */
+export interface CustomerDeviceGrant {
+    deviceToken: string;
+    /** ISO 8601 (UTC): a code is asked again after this, however often the device is used. */
+    deviceExpiresAt: string;
 }
 /**
  * The customer identity resolved after OTP verification.
@@ -36,7 +59,7 @@ export interface VerifiedCustomer {
  * (PublicId GUID), so every customer-facing API extracts the customer from
  * the token itself.
  */
-export interface CustomerTokenGrant {
+export interface CustomerTokenGrant extends Partial<CustomerDeviceGrant> {
     /** Bearer token scoped to the identified customer. */
     token: string;
     /** Token lifetime in seconds. */
@@ -51,7 +74,7 @@ export interface CustomerTokenGrant {
  * - unknown phone → `registrationToken` + `registrationExpiresIn`, which only
  *   authorizes POST /customer-auth/register.
  */
-export interface CustomerOtpVerifyResponse {
+export interface CustomerOtpVerifyResponse extends Partial<CustomerDeviceGrant> {
     customer: VerifiedCustomer;
     /** Access token; present only when the customer exists. */
     token?: string;
@@ -64,7 +87,22 @@ export interface CustomerOtpVerifyResponse {
 export interface RegisterCustomerRequest {
     /** Customer display name captured by the frontend after OTP verification. */
     name: string;
+    rememberDevice?: boolean;
+    deviceName?: string;
 }
+/** Request body for POST /customer-auth/device/refresh and /device/revoke. */
+export interface CustomerDeviceTokenRequest {
+    deviceToken: string;
+}
+/**
+ * Why POST /customer-auth/device/refresh refused a device token (`errorCode`
+ * of the 401). `device_retry` alone is not final: another tab of the same
+ * browser rotated the token a moment ago, so read the newest one and retry.
+ * Every other reason means the phone must be proven with a code again.
+ */
+export type CustomerDeviceRefusal = 'device_retry' | 'device_expired' | 'device_revoked' | 'device_unknown';
+/** Answer of POST /customer-auth/device/refresh: a fresh customer token and the next device token. */
+export type CustomerDeviceRefreshResponse = CustomerTokenGrant & CustomerDeviceGrant;
 /**
  * Body of `POST /customer-auth/guest`: a shopper buying without a WhatsApp
  * code. The phone is not verified, so the grant never shows saved data.

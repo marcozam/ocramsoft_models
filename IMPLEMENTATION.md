@@ -78,7 +78,7 @@ Extracted from the POS system's BE (`ocramsoft_gateway`) and FE (`lock-security-
 | `ProductBrand` | `extends SimpleEntity` — FE alias: `Brand` |
 | `ProductCategory` | Core category shape |
 | `ProductGroup` | `extends SimpleEntity` + `categoryId?` |
-| `Product` | Core product shape: `name, sku?, isActive, category?, brand?, categoryId?, brandId?, groupId?, durationMinutes?` (service duration, `number \| null`: `null` clears it on update; 4.41.0: the source of a visit type's duration) + `description?, mainImageUrl?, images?, availableOnline?` |
+| `Product` | Core product shape: `name, sku?, isActive, category?, brand?, categoryId?, brandId?, groupId?, durationMinutes?` (service duration) + `description?, mainImageUrl?, images?, availableOnline?` |
 | `ProductCategory.isSchedulable?` | When true, products in the category are schedulable services |
 | `ProductCategory.icon?` / `iconColor?` / `backgroundColor?` | Category appearance (v4.23.0): Material icon name and `#RRGGBB` colours, all optional. Set and edited from the FE category form; the BE validates the hex format |
 | `ProductCategory.isActive?` | Active state (v4.41.0). An inactive category is hidden from pickers and its products are inactive too; changed through `PATCH /products/categories/:id/active` |
@@ -107,12 +107,11 @@ Extracted from the POS system's BE (`ocramsoft_gateway`) and FE (`lock-security-
 | `BookingChannel` | enum; values = CatCanalAgenda ids (1 SELF_SERVICE, 2 ON_BEHALF, 3 API) — how a booking was made |
 | `AppointmentService` | One service line in an appointment: `serviceId, serviceName?, durationMinutes` |
 | `Appointment` | Customer appointment: `branchId, customerId, customerPublicId? (Contacto.PublicId), services[], start, end, durationMinutes (Σ of services or manual), status, reason?, notes?, createdByUserId?, bookingChannel?, bookedByApiClientId?, resourceId?, resourceName?` (4.51.0: the agenda it is booked on, `null` = the branch's main agenda) |
-| `AppointmentSlot` | Availability slot: `start, end, available, resourceId?` |
 | `AppointmentResource` / `AppointmentResourceKind` / `AppointmentResourceClass` (4.51.0, 4.52.0) | A bookable agenda of a branch besides its main one: `id, branchId, kind ('general' \| 'consultation' \| 'grooming' \| 'styling', groups on screen), resourceClass ('professional' = worked by a system user \| 'space' = a table, room or chair), name, isActive, order, userPublicId? (the professional's user; `null` = not linked yet, legacy agendas only), userName?`. Item of GET /appointments/resources; overlaps are checked per agenda |
 | `ResourceWorkingHours` / `SetResourceWorkingHoursRequest` (4.55.0) | One opening range of an agenda's week: `dayOfWeek` (1 = Monday .. 7 = Sunday), `opensAt` / `closesAt` (`HH:mm`, branch-local), `intervalMinutes?` (default 30). GET/PUT /appointments/resources/{id}/hours (`{ hours }`; `[]` = the agenda follows the branch hours). Several ranges per day, never overlapping, inside the branch hours |
 | `AgendaBlock` / `CreateAgendaBlockRequest` (4.55.0) | Blocked span of a branch or one agenda: `id, branchId, resourceId` (`null` = the whole branch), `resourceName?, start, end` (ISO UTC), `reason?, isActive, createdByUserId?, registeredAt?`. GET/POST /appointments/blocks, DELETE /appointments/blocks/{id}. Blocks stop self-service and API bookings; staff may still book over them |
+| `AppointmentSlot` | Availability slot: `start, end, available, resourceId?` |
 | `AppointmentRecordLink` (vet-appointment.ts, v4.22.0) | Item of GET /veterinarian/appointments/{id}/records: the consultation (`recordId`) a pet of the appointment already has, so the agenda offers «Ver consulta» instead of starting another |
-| `WalkInVisit` (vet-appointment.ts, v4.54.0) | Item of GET /veterinarian/records/walk-ins?date=YYYY-MM-DD: a consultation with no appointment that day (pet, main owner with `ownerContactPublicId`, visit type, professional, UTC `date`), listed in the vet day agenda next to the appointments. It stores no branch, so every branch lists it |
 | `AppointmentPetLink` (vet-appointment.ts) | Vet vertical: pet attending an appointment (`appointmentId, petId, petName, speciesName?`). Kept OFF the generic `Appointment` — whitelabel scheduling never embeds pet data; only `/veterinarian` endpoints speak this type |
 
 ### `src/entities/medical-test.ts`
@@ -149,16 +148,17 @@ Extracted from the POS system's BE (`ocramsoft_gateway`) and FE (`lock-security-
 | Export | Notes |
 |---|---|
 | `ClinicalCaseStatus` | enum; values = CatStatus ids under IDUso 405 (40501 OPEN, 40502 FOLLOW_UP, 40503 RESOLVED, 40504 CHRONIC, 40505 CANCELLED); `ClinicalCaseClosingStatus` the three closing ones |
-| `ClinicalCase` | A case (several visits of a pet under one problem): `id, publicId, petId, title, recordTypeId (specialty), status, onsetDate, openedAt, closedAt, presumptiveDiagnosis, finalDiagnosis, closingOutcome, professionalUserId, professionalName? (4.44.0, the responsible vet's display name), visitsCount, lastVisitId/Date/Evolution, nextAppointmentAt/PublicId, inactive`. Item of GET /veterinarian/pets/{petId}/cases (open first) |
+| `ClinicalCase` | A case (several visits of a pet under one problem): `id, publicId, petId, title, recordTypeId (specialty), status, onsetDate, openedAt, closedAt, presumptiveDiagnosis, finalDiagnosis, closingOutcome, professionalUserId, professionalName? (4.57.0, the responsible vet's display name), visitsCount, lastVisitId/Date/Evolution, nextAppointmentAt/PublicId, inactive`. Item of GET /veterinarian/pets/{petId}/cases (open first) |
 | `ClinicalCaseDetail` / `CaseVisitSummary` / `CasePendingAppointment` | GET /veterinarian/cases/{publicId}: the header plus the visits (date, type, evolution, diagnoses, treatment, photos and tests counts) and the pending follow-up appointments |
 | `CaseProgress` / `CaseProgressVisit` / `CaseTrendPoint` / `CaseVisitPhoto` / `CaseVisitTest` | GET /veterinarian/cases/{publicId}/progress: per-visit trend points (`trend` attributes, with `copied`), photos per visit (`description` = anatomical zone, for side-by-side), treatment per visit, studies per visit |
 | `CaseLastVisit` | GET /veterinarian/cases/{publicId}/last-visit: the last visit as a `HealthRecord` with its `vitals` (each with `copied`), to prefill the follow-up; `null` without visits |
 | `CreateClinicalCaseRequest` / `UpdateClinicalCaseRequest` / `CloseClinicalCaseRequest` | Bodies of POST /veterinarian/pets/{petId}/cases (`firstRecordId` links the visit the case opens from and lends its reason, onset date and diagnosis), PUT /veterinarian/cases/{publicId}, POST /veterinarian/cases/{publicId}/close (`cancelAppointments` cancels the pending follow-ups that otherwise block the close) |
-| `ClinicalCaseCloseErrorCode` (4.44.0) | `errorCode` of the close's 409: `CASE_ALREADY_CLOSED` (reload the case) or `CASE_PENDING_APPOINTMENTS` (retry with `cancelAppointments`) |
-| `AttachCaseVisitRequest` / `ClinicalCaseVisitErrorCode` (4.47.0) | Body `{ recordId }` of POST /veterinarian/cases/{publicId}/visits (adds an already saved visit of the pet; the same visit twice is a no-op), removed with DELETE /veterinarian/cases/{publicId}/visits/{recordId}; both answer the consolidated `ClinicalCaseDetail`. A new case from an existing visit is POST /veterinarian/pets/{petId}/cases with `firstRecordId`. The 409's `errorCode`: `CASE_VISIT_OTHER_PET`, `CASE_CLOSED` (reopen first), `CASE_VISIT_IN_OTHER_CASE` (remove it from that case first) |
+| `ClinicalCaseCloseErrorCode` (4.57.0) | `errorCode` of the close's 409: `CASE_ALREADY_CLOSED` (reload the case) or `CASE_PENDING_APPOINTMENTS` (retry with `cancelAppointments`) |
+| `AttachCaseVisitRequest` / `ClinicalCaseVisitErrorCode` (4.57.0) | Body `{ recordId }` of POST /veterinarian/cases/{publicId}/visits (adds an already saved visit of the pet; the same visit twice is a no-op), removed with DELETE /veterinarian/cases/{publicId}/visits/{recordId}; both answer the consolidated `ClinicalCaseDetail`. A new case from an existing visit is POST /veterinarian/pets/{petId}/cases with `firstRecordId`. The 409's `errorCode`: `CASE_VISIT_OTHER_PET`, `CASE_CLOSED` (reopen first), `CASE_VISIT_IN_OTHER_CASE` (remove it from that case first) |
 | `HealthRecord.caseId/casePublicId/caseTitle`, `CreateHealthRecordRequest.caseId`, `Appointment.caseId/casePublicId/caseTitle`, `MedicalTestValue.copied` / `MedicalTestValueInput.copied` | v4.40.0: the case a visit or a follow-up appointment belongs to (the visit started from the appointment inherits it; a closed case refuses new visits and appointments), and the per-value "prefilled, not touched" flag |
 
 ### `src/entities/clinical-case-timeline.ts` (v5.22.0)
+### `src/entities/clinical-case-timeline.ts` (v5.22.0; main twin v5.15.13)
 | Export | Notes |
 |---|---|
 | `ClinicalCaseTimeline` / `CaseTimelineEvent` (`kind`: `visit` \| `test` \| `prescription` \| `application` \| `diet`) | GET /veterinarian/cases/{publicId}/timeline: everything in the case, oldest first, built from its active visits. `visit` adds the owner's prior treatments; `test` the interpretation, `pending` and the numeric results out of range (`CaseTimelineOutOfRangeValue`); `prescription` its lines (`CaseTimelinePrescriptionLine`) and `cancelled`; `application` product, dose, quantity; `diet` only when first or changed (`changed`), with the dermatology elimination diet (`CaseTimelineEliminationDiet`) |
@@ -174,6 +174,9 @@ Extracted from the POS system's BE (`ocramsoft_gateway`) and FE (`lock-security-
 | `CustomerGuestGrant` | `{ token, expiresIn }` — guest grant: places an order and reads its status, never the saved addresses or cards; same answer whether or not the phone has a customer (v5.4.0) |
 | `CustomerOtpVerifyResponse` | `{ customer }` + either the access grant (existing customer) or `registrationToken`/`registrationExpiresIn` (unknown phone — only authorizes register) |
 | `RegisterCustomerRequest` | `{ name }` — creates the customer for the OTP-verified phone and returns the access grant |
+| `CustomerFirebaseVerifyRequest` | `{ idToken, rememberDevice?, deviceName? }` — POST /customer-auth/firebase/verify: the phone proven by SMS with Firebase Phone Auth (v5.17.0) |
+| `CustomerDeviceGrant` | `{ deviceToken, deviceExpiresAt }` — remembered device: `rememberDevice: true` on otp/verify, firebase/verify or register adds it to the grant; the storefront exchanges it for a customer token on the next visit without another code. Rotated on every exchange; `deviceExpiresAt` is fixed from the moment the phone was proven (v5.17.0) |
+| `CustomerDeviceTokenRequest` / `CustomerDeviceRefreshResponse` / `CustomerDeviceRefusal` | `{ deviceToken }` → `CustomerTokenGrant & CustomerDeviceGrant` — POST /customer-auth/device/refresh and /device/revoke; refusals `device_retry` (another tab rotated it: read the newest and retry), `device_expired`, `device_revoked`, `device_unknown` (v5.17.0) |
 
 ### `src/entities/booking.ts`
 | Export | Notes |
@@ -242,6 +245,19 @@ Extracted from the POS system's BE (`ocramsoft_gateway`) and FE (`lock-security-
 | `RegisterSalePaymentsRequest` / `RegisterSalePaymentsData` | Payments to an existing sale, an «abono» (POST /pos/sale/:saleId/payments). 5.7.0: `sessionId?` optional (omitted = the caller's open cash session); the response adds `totalPaid?`, `balance?`, `sessionId?` (session PublicId) |
 | `SessionReceivedPayment` | 5.7.0: an abono received in a cash session (GET /pos/sale/session/:sessionId/payments): `{ paymentId, dateTime, type, amount, received?, saleId, folioNumber, saleDateTime, customerName, saleTotal, saleBalance }` |
 
+### `src/entities/sale-return.ts` (v5.19.0)
+Partial returns of a POS sale; a cancellation is the return of everything left (same engine).
+
+| Export | Notes |
+|---|---|
+| `SaleReturnReason` | 1 DEFECTIVE, 2 NOT_WANTED, 3 WRONG_PRODUCT, 4 WRONG_CHARGE, 5 OTHER (needs a note) |
+| `SaleReturnOptions` / `ReturnableSaleItem` / `RefundableMethod` | GET /pos/sale/:saleId/returnable: each line with what earlier returns took (`controlled` = only whole, `managesStock` false = a service, never back to stock), and per method what was paid, refunded and is `available`; `canVoid` = the sale's corte is still open, so «Cancelar venta» voids it in one step |
+| `CreateSaleReturnRequest` / `SaleReturnItemInput` / `SaleRefundInput` | POST /pos/sale/:saleId/returns: items (`restock` false = shrinkage), reason, note, refunds per method (positive), password |
+| `SaleReturn` / `SaleReturnLine` / `CreateSaleReturnResult` | A return (folio per branch, `total` value, `refund` money given back) and the sale after it; GET /pos/sale/:saleId/returns lists them |
+| `saleReturnLineValue(item, quantity)` | A line's share of its amount, the last units take the rest (the rule of `SALES_CreateReturn`) |
+| `saleRefundAmount(sale, value)` | Money given back: `min(value, max(0, totalPaid - (total - value)))` |
+| `SALE_STATUS_PARTIALLY_RETURNED` (40104), `SALE_STATUS_RETURNED` (40105) | External statuses set by returns |
+
 ### `src/entities/sale-report.ts` (v4.3.0)
 | Export | Notes |
 |---|---|
@@ -269,6 +285,7 @@ Extracted from the POS system's BE (`ocramsoft_gateway`) and FE (`lock-security-
 | `PurchaseSupplierCost` / `PurchaseSuggestionFlag` | Latest purchase cost per supplier; line warnings |
 
 ### `src/entities/purchase-order.ts` (v5.26.0)
+### `src/entities/purchase-order.ts` (v5.16.1)
 | Export | Notes |
 |---|---|
 | `PurchaseOrderCreateRequest` / `PurchaseOrderUpdateRequest` / `PurchaseOrderLineInput` | Body of POST /purchasing/orders and PUT /purchasing/orders/:id (lines in purchased units, cost per purchased unit before taxes, null = no price) |
@@ -381,7 +398,7 @@ These Tier-1 candidates were diffed BE↔FE and deliberately **not** promoted �
 ### `src/entities/vet-settings.ts` (v4.29.0)
 | Export | Notes |
 |---|---|
-| `VisitTypeSetting` | Visit type with per-account settings: `id, name, isGlobal, enabled, order, productId, durationMinutes` (4.41.0: `durationMinutes` is the linked product's, read-only; the request types' `durationMinutes` is deprecated and refused by the gateway) |
+| `VisitTypeSetting` | Visit type with per-account settings: `id, name, isGlobal, enabled, order, productId, durationMinutes` |
 | `UpdateVisitTypeSettingRequest` | Body of PUT /veterinarian/settings/visit-types/:id |
 | `CreateVisitTypeRequest` | Body of POST /veterinarian/settings/visit-types (private type) |
 | `TestTypeSetting` | Test type with per-account settings: `id, name, enabled, order, internalProductId, externalProductId` |
@@ -422,48 +439,7 @@ These Tier-1 candidates were diffed BE↔FE and deliberately **not** promoted �
 | `SaleOrderItem` (`sale-order.ts`, the item type of `CreateSaleRequest.items`) | `lotId?`; `lotCode?`, `lotExpirationDate?` (4.59.0): a lot typed by hand, read only without `lotId` |
 | `HealthRecordApplication`, `CreateHealthApplicationRequest`, `UpdateHealthApplicationRequest` (`health-record.ts`) | `lotId?` (`string \| null`) |
 
-### Pet record: reproductive status, consents, euthanasia (v4.46.0, `pet-record.ts`)
-| Type | Purpose |
-|---|---|
-| `ReproductiveStatus` + `REPRODUCTIVE_STATUS_LABELS` | `Mascotas.IDEstadoReproductivo`: 1 Entero, 2 Esterilizado, 3 Gestante, 4 Lactancia |
-| `ConsentType` + `CONSENT_TYPE_LABELS` | 1 general/privacy, 2 anesthesia, 3 surgery, 4 hospitalization, 5 euthanasia, 6 recording |
-| `PetConsent`, `CreatePetConsentRequest` | Signed consent (`/veterinarian/pets/{petId}/consents`); frozen `text`, PNG data-URL `signature` |
-| `PetEuthanasia`, `CreatePetEuthanasiaRequest` | NOM-033 euthanasia record (`/veterinarian/pets/{petId}/euthanasia`); needs a type-5 consent, optional inventory `lotId` |
-| `UpdatePetDeathRequest` | Natural death (`PUT /veterinarian/pets/{petId}/death`) |
-| `VetProfessional`, `UpsertVetProfessionalRequest` | Printed name, cédula and signature per professional user (`/veterinarian/professionals`) |
-| `ClinicalProblemStatus`, `ClinicalProblem`, `SaveClinicalProblemRequest` | Problem list (`/veterinarian/pets/{petId}/problems`) |
-| `BiteObservationStatus`, `BiteObservation`, `BiteObservationDay` + requests | NOM-011 10-day biting-animal observation (`/veterinarian/pets/{petId}/bite-observations`) |
-| `HealthCertificateType`, `HealthCertificate`, `CreateHealthCertificateRequest` | Issued certificates with consecutive folio and printed snapshot (`/veterinarian/pets/{petId}/certificates`) |
-| `RecordChange` | Change history of the clinical record (`/veterinarian/pets/{petId}/history`) |
-
-### Purchase presentations (v4.60.0, all optional)
-| Type | Notes |
-|---|---|
-| `ProductPresentation` (`product.ts`) | A unit a product is bought in: `id` (PublicId), `name`, `factor` (inventory units per presentation), `isDefault`, `isActive` |
-| `SaveProductPresentationRequest` (`product.ts`) | Create/update body: `name`, `factor`, `isDefault?` (true clears the previous default) |
-| `Product.inventoryUnit?` | Unit stock is counted in; `null` = pieza |
-| `PresentationRef` (`purchase-order-preview.ts`) | `{ id, name, factor }` reference to a presentation |
-| `PurchaseSuggestionLine` | `inventoryUnit?`, `defaultPresentation?: PresentationRef \| null`; `onOrder` is in inventory units |
-| `PurchaseSupplierCost` | `presentation?: PresentationRef \| null` (latest purchase line); `unitCost` is per inventory unit |
-
-Expense (Gasto / GastoProgramado) line types are not shared here; their presentation fields live in the gateway and web.
-
-### Controlled medication, cut 1 (v4.61.0, `controlled-medication.ts`, all optional on existing types)
-| Type | Notes |
-|---|---|
-| `NomRiskGroup` | 1 Group I, 2 Group II, 3 Group III (`ProductosServicios.GrupoRiesgo`) |
-| `CofeprisClass` | 1 estupefaciente, 2 psicotrópico II, 3 psicotrópico III |
-| `ActiveIngredient` | Global catalog (`GET /products/active-ingredients`, `CatPrincipioActivo`); `brands` split from the SP's comma list |
-| `SetProductRiskGroupRequest`, `ProductRiskGroup` | `PUT /products/:id/risk-group` body and response (elevated roles) |
-| `Product.riskGroup?`, `activeIngredientId?`, `activeIngredientName?` | `null` = not controlled |
-| `ControlledDispensingInput` | One dispensing row on a sale line (`DispensacionControlada_Create`); pet / lot by PublicId, `prescriberUserId` numeric |
-| `ControlledDispensing` | Recorded row (`DispensacionControlada_GetByOrden`): input + `id` (PublicId), product, pet, owner (customer PublicId), lot, `isActive`, cancellation |
-| `SaleOrderItem.dispensing?: ControlledDispensingInput[]` | Sent on `CreateSaleRequest.items` |
-| `SaleOrderItemDetail` | `SaleOrderItem` with `dispensing?: ControlledDispensing[]`; `SaleOrder.items` is now `SaleOrderItemDetail[]` (a subtype, no consumer change) |
-| `ControlledLedgerBalance`, `ControlledLedgerMovement`, `ControlledLedgerReport` | `GET /reports/controlled-medication` (`ControlledLedger_Get` RS0 / RS1 + RS2 attached as `dispensing`) |
-| `LotRecipient`, `LotRecipientSource` | `GET /stock/lots/:lotId/recipients` (`ControlledLot_GetRecipients`) |
-
-### Prescriptions, simple (v4.62.0, `prescription.ts`, new file)
+### Prescriptions, simple (v4.59.1, `prescription.ts`, new file)
 | Type | Notes |
 |---|---|
 | `PrescriptionDoseUnit`, `PRESCRIPTION_DOSE_UNITS`, `PRESCRIPTION_DOSE_UNIT_LABELS` | `RecetaDetalle.Unidad` codes without accents (`ml`, `tableta`, `capsula`, `mg`, `gota`, `aplicacion`, `sobre`, `pieza`); the labels carry the accents |
@@ -473,15 +449,14 @@ Expense (Gasto / GastoProgramado) line types are not shared here; their presenta
 | `AnnulPrescriptionRequest` | `POST /veterinarian/prescriptions/:id/annul` |
 | `AdministrationRoute` (`administration-route.ts`) | Platform catalog `CatViaAdministracion` (`GET /veterinarian/administration-routes`): `id`, `code`, `name`, printed `abbreviation`, `isActive`. Prescriptions use it first; applications, euthanasia and controlled dispensing will move to it |
 
-### Clinical formulary: recommended doses (v4.63.0, `dose-reference.ts`, new file)
-
+### Dose formulary and catalog diagnoses (v4.59.2, main line)
+Same types as 4.61.0 (`controlled-medication.ts`), 4.63.0 (`dose-reference.ts`, `PrescriptionLine` origin fields) and 4.64.0 (`diagnosis.ts`) on the integration line, brought to main for the dose formulary release.
 | Type | Notes |
 |---|---|
-| `DoseUnitCode`, `ConcentrationUnit` | `DosisReferencia.UnidadDosis` (`mg_kg`, `ui_kg`, `ml_kg`, `mg_animal`, `ml_animal`) and `ProductoPrincipioActivo.UnidadConcentracion` codes |
-| `ClinicalSource`, `ClinicalCatalogVersion` | Source of a reference; catalog version in force (`reviewerName` null = pending MVZ review) |
-| `DoseReference`, `IngredientContraindication` | Global formulary rows (tenancy 4.1), identical for every clinic |
-| `ProductActiveIngredient(Input)`, `ProductActiveIngredientsResult` | `GET`/`PUT /products/:id/active-ingredients`: several ingredients per product, concentration per inventory unit, one principal |
-| `DoseSuggestion`, `IngredientDoseRecommendation`, `DoseRecommendation` | `GET /veterinarian/pets/:petId/dose-recommendation`: pet weight, chosen references per route and the computed quantity |
+| `ActiveIngredient`, `NomRiskGroup`, `CofeprisClass` and the rest of `controlled-medication.ts` (new file) | Global active ingredient catalog; `riskGroup` `null` = not controlled. The dispensing types ride along unused until the controlled-medication release |
+| `dose-reference.ts` (new file) | `DoseReference`, `ProductActiveIngredient(Input)`, `ProductActiveIngredientsResult`, `DoseRecommendation`, `DoseSuggestion(Reason)`, … |
+| `diagnosis.ts` (new file) | `Diagnosis`, `RecordDiagnosis`, `RecordDiagnosisInput`, `DiagnosisKind` |
+| `PrescriptionLine` | `doseReferenceId?`, `catalogVersion?`, `doseModified?` |
 
 Also in 4.63.0: `ActiveIngredient.riskGroup` may be `null` (non-controlled ingredients); `PrescriptionLine` gains optional `doseReferenceId`, `catalogVersion`, `doseModified`.
 
@@ -512,16 +487,13 @@ Services dated before the account's start date (`CuentaConfiguracion` key `cobro
 | Type | Notes |
 |---|---|
 | `PetLabResultEntry` | `GET /veterinarian/pets/:petId/lab-trends`: one complementary test (id, date, type) with its numeric `MedicalTestValue[]` (species range, `outOfRange`), newest test first; drafts left out. `date` is anchored like `MedicalTest.date` |
+In 5.15.3 (formatted instructions, main line; 5.16.0 on integration): `PRESCRIPTION_GENERAL_INSTRUCTIONS_MAX_LENGTH` (4000, `Receta.IndicacionesGenerales nvarchar(4000)`) and `PRESCRIPTION_LINE_INSTRUCTIONS_MAX_LENGTH` (1000, `RecetaDetalle.Indicaciones nvarchar(1000)`). `generalInstructions` and a line's `instructions` are reduced Markdown, plain text on the wire: bold `**`, italic `*`, underline `++`, `-` and `1.` lists.
 
 ### Studies linked to a consultation (v4.67.0, optional)
 
 `UpdateMedicalTestRequest.healthRecordId?: number | string | null`: links a study (prueba complementaria) to another active consultation of the same patient after it was created; `null` unlinks it, left out keeps it. `CreateMedicalTestRequest.healthRecordId` already existed.
 
-### AI interpretation of numeric studies (v4.68.0, new type)
-
-`MedicalTestAiInterpretation`: answer of `POST /veterinarian/tests/:testId/ai-interpretation` (draft `interpretation`, `recommendations`, `warnings`, `model`, `diagnosisReview`). The diagnosis review of both AI endpoints now also weighs the consultation's catalog diagnoses (`RecordDiagnosis`), not only the free-text diagnosis.
-
-### Category features (v4.69.0, `product.ts`)
+### Category features (v4.59.7, main line, `product.ts`)
 
 | Type | Notes |
 |---|---|
@@ -529,14 +501,14 @@ Services dated before the account's start date (`CuentaConfiguracion` key `cobro
 | `ProductCategory.features?` | Features the category uses, on every category read |
 | `CategoryFeaturesInput` | `PUT /products/categories/:id/features` (elevated roles): replaces the list. Saving non-empty data for a section whose feature is off answers 409 `CATEGORY_FEATURE_DISABLED`; clearing is always allowed |
 
-### Account features (v4.72.0, `account-features.ts`, new file)
+### Account features (v4.59.9, `account-features.ts`, new file)
 
 | Type | Notes |
 |---|---|
-| `AccountFeaturesConfig` | Settings key `features` (`GET/PUT /config/features`, also in `GET /config`). `onlineStore`: the account uses the online store; off hides every store reference in the web (product switch, «En línea» tag and filter, Meta export) and the Meta export answers 404. `onlineStoreAvailable` (read-only): false in the pool, where `onlineStore` is always false. `cashSessions` (5.8.0, optional, absent = on): «corte de caja»; off, the web opens the cashier's session on its own at $0 and never asks to close it |
-| `SaveAccountFeaturesConfigRequest` | `PUT /config/features` body (ADMIN); only the switches sent change, at least one |
+| `AccountFeaturesConfig` | Settings key `features` (`GET/PUT /config/features`, also in `GET /config`). `onlineStore`: the account uses the online store; off hides every store reference in the web (product switch, «En línea» tag and filter, Meta export) and the Meta export answers 404. `onlineStoreAvailable` (read-only): false in the pool, where `onlineStore` is always false. `cashSessions` (5.9.0 on main, 5.8.0 on integration, optional, absent = on): «corte de caja»; off, the web opens the cashier's session on its own at $0 and never asks to close it. `orderNotificationEmails` (5.16.0, optional): addresses e-mailed when the online store receives an order; empty = none |
+| `SaveAccountFeaturesConfigRequest` | `PUT /config/features` body (ADMIN); only the fields sent change, at least one |
 
-### Active ingredient suggestions (v4.73.0, `dose-reference.ts`)
+### Active ingredient suggestions (v4.59.10, main line, `dose-reference.ts`)
 
 | Type | Notes |
 |---|---|
@@ -575,6 +547,10 @@ A suggestion never writes `ProductoPrincipioActivo` or the inventory unit by its
 | `AccessLinkSent`, `PasswordResetLinkRequest`, `UserAccessErrorCode` (`auth/user-access.ts`) | Admin invitation, reset link and e-mail confirmation endpoints |
 | `VerificationPeek`, `VerificationLinkPurpose` | `GET /auth/verifications/:requestId`, read only, for the page a link opens |
 
+### AI interpretation of numeric studies (v5.10.0, new type)
+
+`MedicalTestAiInterpretation`: answer of `POST /veterinarian/tests/:testId/ai-interpretation` (draft `interpretation`, `recommendations`, `warnings`, `model`, `diagnosisReview`). The diagnosis review of both AI endpoints now also weighs the consultation's catalog diagnoses (`RecordDiagnosis`), not only the free-text diagnosis.
+
 ### Team members linked to users (v5.7.0, `staff.ts`, new file)
 
 | Type | Notes |
@@ -585,6 +561,15 @@ A suggestion never writes `ProductoPrincipioActivo` or the inventory unit by its
 | `StaffAccess` | Same values as `UserAccess` |
 | `StaffCreateRequest`, `StaffUpdateRequest` | `POST /staff`, `PUT /staff/:userPublicId`, `PUT /staff/me`; `userPublicId` on a create retries after the user step succeeded |
 | `StaffSaveResult`, `StaffStepResult`, `StaffStepId` | Per-step result of a save (`user`, `reference`, `professional`, `agenda`, `hours`) |
+
+### «Arma tu clínica» contract (v5.11.0–5.14.0, `clinic-setup.ts`, new file)
+
+| Type | Notes |
+|---|---|
+| `ClinicSetupTemplate`, `ClinicKindTemplate`, `ClinicSpecialtyTemplate`, `ClinicSetupGroupTemplate`, `ClinicSetupTemplateItem` | GET /veterinarian/settings/clinic-setup/template: clinic kinds, specialties (`estetica` since 5.13.0) and the catalog groups the wizard proposes |
+| `ClinicSetupRequest`, `ClinicSetupItemInput` | POST /veterinarian/settings/clinic-setup; `pricesIncludeTax?` (5.14.0): `true` = the captured prices include IVA, the gateway stores them before tax and saves the POS flag |
+| `ClinicSetupResult`, `ClinicSetupStepResult`, `ClinicSetupStepId` | Per-step result of applying the setup |
+| `ClinicSetupFacts` | GET /veterinarian/settings/clinic-setup: what the clinic already has, to prefill the wizard |
 
 ### Consultation dictation (v5.15.0, `health-record.ts`)
 
@@ -598,6 +583,7 @@ A suggestion never writes `ProductoPrincipioActivo` or the inventory unit by its
 | `CONSULT_DICTATION_RETENTION_DAYS` (90), `CONSULT_DICTATION_DEFAULT_MAX_MINUTES` (30) | Constants shared by gateway and web |
 
 ### Cancelled medical tests (v5.17.0, `medical-test.ts`)
+### Cancelled medical tests (v5.17.0; main twin v5.15.1, `medical-test.ts`)
 
 | Type | Notes |
 |---|---|
@@ -606,6 +592,7 @@ A suggestion never writes `ProductoPrincipioActivo` or the inventory unit by its
 | `CancelMedicalTestRequest` | Body of `POST /veterinarian/tests/:testId/cancel` |
 
 ### Live dictation transcript (v5.18.0, `health-record.ts`)
+### Live dictation transcript (v5.18.0; main twin v5.15.2, `health-record.ts`)
 
 | Type | Notes |
 |---|---|
@@ -615,6 +602,7 @@ A suggestion never writes `ProductoPrincipioActivo` or the inventory unit by its
 | `CONSULT_DICTATION_LIVE_MAX_BYTES` (4 MB) | Largest piece |
 
 ### Prescription wording AI (v5.18.1, `prescription.ts`)
+### Prescription wording AI (v5.18.1 integration, v5.15.4 main, `prescription.ts`)
 
 | Type | Notes |
 |---|---|
@@ -624,6 +612,7 @@ A suggestion never writes `ProductoPrincipioActivo` or the inventory unit by its
 | `ImprovePrescriptionWordingResponse` | `text` (reduced Markdown) and the `numbers` it kept, the same as the original's |
 
 ### Diagnosis on the prescription (v5.19.0, `prescription.ts`)
+### Diagnosis on the prescription (v5.19.0 integration, v5.15.4 main, `prescription.ts`)
 
 | Field | Notes |
 |---|---|
@@ -632,6 +621,19 @@ A suggestion never writes `ProductoPrincipioActivo` or the inventory unit by its
 | `PRESCRIPTION_DIAGNOSIS_MAX_LENGTH` (1000) | Longest diagnosis |
 
 ### Pet entity (v5.21.0, `pet.ts`, new file)
+### Purchase presentations (v4.60.0 integration, v5.15.5 main, all optional)
+
+| Type | Notes |
+|---|---|
+| `ProductPresentation` (`product.ts`) | A unit a product is bought in: `id` (PublicId), `name`, `factor` (inventory units per presentation), `isDefault`, `isActive` |
+| `SaveProductPresentationRequest` (`product.ts`) | Create/update body: `name`, `factor`, `isDefault?` (true clears the previous default) |
+| `PresentationRef` (`purchase-order-preview.ts`) | `{ id, name, factor }` reference to a presentation |
+| `PurchaseSuggestionLine` | `inventoryUnit?`, `defaultPresentation?: PresentationRef \| null`; `onOrder` is in inventory units |
+| `PurchaseSupplierCost` | `presentation?: PresentationRef \| null` (latest purchase line); `unitCost` is per inventory unit |
+
+Expense (Gasto / GastoProgramado) line types are not shared here; their presentation fields live in the gateway and web.
+
+### Pet entity (v5.21.0; main twin v5.15.7, `pet.ts`, new file)
 
 Moved from the gateway (`veterinarian/models/pet.ts`) and the web (`veterinarian/models/pet.models.ts`), which each had a copy that had drifted.
 
@@ -645,6 +647,7 @@ Moved from the gateway (`veterinarian/models/pet.ts`) and the web (`veterinarian
 | `PET_MICROCHIP_PATTERN`, `PET_TATTOO_MAX_LENGTH` (30), `PET_CAUSE_OF_DEATH_MAX_LENGTH` (500) | Column limits of `Mascotas` |
 
 ### Clinical limits shared by both consumers (v5.21.0)
+### Clinical limits shared by both consumers (v5.21.0; main twin v5.15.7)
 
 | Export | File | Notes |
 |---|---|---|
@@ -658,6 +661,7 @@ Moved from the gateway (`veterinarian/models/pet.ts`) and the web (`veterinarian
 `VetProfessional.isCurrentUser?: boolean`: set by `GET /veterinarian/professionals` on the signed-in user's row, so a client can preselect them (the session's user id is a PublicId; professionals carry the numeric `userId`).
 
 ### Responsable sanitario from the team (v5.24.0)
+### Responsable sanitario from the team (v5.15.10, main twin of 5.24.0)
 
 | Export | File | Notes |
 |---|---|---|
@@ -668,6 +672,19 @@ Moved from the gateway (`veterinarian/models/pet.ts`) and the web (`veterinarian
 ### Products added by hand to the purchase suggestion (v5.25.0; main twin v5.15.9, `purchase-order-preview.ts`)
 
 `PurchaseOrderPreviewQuery.productIds?: number[]` (query `productIds=1,2,3`) and the `'added'` `PurchaseSuggestionFlag`: a product the user added is computed like the rest whatever the category filter, and its suggested quantity is at least one presentation (one unit without one).
+
+### Products added by hand to the purchase suggestion (v5.15.11; integration v5.25.0, `purchase-order-preview.ts`)
+
+`PurchaseOrderPreviewQuery.productIds?: number[]` (query `productIds=1,2,3`) and the `'added'` `PurchaseSuggestionFlag`: a product the user added is computed like the rest whatever the category filter, and its suggested quantity is at least one presentation (one unit without one).
+
+### Controlled medication cut 1 (main twin v5.15.12, all optional)
+
+| Type | Notes |
+|---|---|
+| `Product.riskGroup` / `activeIngredientId` / `activeIngredientName` | Sanitary control of the product (`PUT /products/:id/risk-group`); `null` = not controlled |
+| `SaleOrderItem.dispensing?: ControlledDispensingInput[]` | Controlled dispensing rows sent with a sale line; required on Group I |
+| `VetProfessional.isCurrentUser` | Set by `GET /veterinarian/professionals` on the signed-in user's row, to preselect the prescriber |
+| `SaleOrderItemDetail` | Sale line read with `details=true`, with `dispensing?: ControlledDispensing[]`; `SaleOrder.items` uses it |
 
 ## Breaking Change Log
 
@@ -700,14 +717,33 @@ Moved from the gateway (`veterinarian/models/pet.ts`) and the web (`veterinarian
 | `ClinicalCaseOverview` | GET /veterinarian/cases/{publicId}/overview: `case` (`ClinicalCaseDetail`), `progress` (`CaseProgress`) and `timeline` (`ClinicalCaseTimeline`) built from one read of the case and of its progress. The separate endpoints stay |
 
 ### Expected option of a test value (v5.29.0, `medical-test.ts`)
+### Clinical case page in one read (v5.20.1, `clinical-case-timeline.ts`)
+
+| Type | Use |
+|---|---|
+| `ClinicalCaseOverview` | GET /veterinarian/cases/{publicId}/overview: `case` (`ClinicalCaseDetail`), `progress` (`CaseProgress`) and `timeline` (`ClinicalCaseTimeline`) built from one read of the case and of its progress. It replaces the separate `/progress` and `/timeline` reads |
+
+### Expected option of a test value (v5.20.2, `medical-test.ts`)
 
 | Type | Use |
 |---|---|
 | `MedicalTestValue.normalOption` | Optional. The option a single-option study result is expected to hold (`CatAtributosSalud.OpcionNormal`, `NEGATIVO` on the rapid FIV / FeLV, 4Dx and Parvovirus / Distemper tests). The printed test report shows it as the reference and flags a different value |
 
-### Accountant role (v5.30.0, `user.ts`, `auth/permissions.ts`)
+### Accountant role (v5.33.0, `user.ts`, `auth/permissions.ts`)
 
 | Type | Use |
 |---|---|
 | `UserRole.ACCOUNTANT` | `accountant`, «Contador»: the account's external accountant. Sees issued and received invoices and works on the monthly declaration; never stamps, cancels or touches seals, the e.firma or another module |
 | `Permission.BILLING_DECLARATIONS_READ` / `_PREPARE` | Feature `billing.declarations`: see the monthly declarations; classify received invoices, adjust the fiscal profile and confirm a declaration (SIOS_AUTH `54_Upgrade_RolContador`) |
+
+### Signature of a team member (v5.30.0, `staff.ts`)
+
+| Type | Use |
+|---|---|
+| `StaffProfessional.signature` | Optional. The saved signature (data URL), only in GET /staff/{userPublicId}, so the edit screen opens with it; lists send just `hasSignature` |
+| `StaffCreateRequest.professional.clearSignature` | Optional. On PUT, removes the saved signature. Without it, an omitted `signature` keeps the saved one |
+### Clinical case AI analysis (v5.20.3, `clinical-case-ai-analysis.ts`)
+
+| Type | Use |
+|---|---|
+| `ClinicalCaseAiAnalysis` | POST /veterinarian/cases/{publicId}/ai-analysis («Analizar caso»): summary, `treatmentResponses` (`CaseAiTreatmentResponse`, `outcome` improved \| no_change \| worse \| unknown), `diagnoses` (`CaseAiDiagnosis`, catalog `diagnosisId` or free text, `likelihood` high \| medium \| low), `missingTests` / `missingData` (`CaseAiSuggestion`), `limitedData`. Every item cites timeline events (`CaseAiEvidence`). Never medicines or doses; not stored. |

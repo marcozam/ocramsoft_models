@@ -8,6 +8,8 @@ export interface StaffProfessional {
   specialty?: string | null;
   specialtyLicenseNumber?: string | null;
   hasSignature: boolean;
+  /** Data URL. Only in GET /staff/{userPublicId}; lists send just `hasSignature`. */
+  signature?: string | null;
 }
 
 /** A lunch break is two ranges on the same day. */
@@ -68,8 +70,10 @@ export interface StaffCreateRequest {
     licenseNumber?: string;
     specialty?: string;
     specialtyLicenseNumber?: string;
-    /** Data URL. */
+    /** Data URL. On update, omitted keeps the saved signature. */
     signature?: string;
+    /** On update, removes the saved signature (`signature` is ignored). */
+    clearSignature?: boolean;
   };
   agenda?: { enabled: boolean; branchId: number; hours: StaffHoursRange[] };
   /** Retry after the user was created: the user step is skipped. */
