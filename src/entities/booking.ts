@@ -41,6 +41,14 @@ export interface BookingAppointment {
   status: AppointmentStatus;
   statusName?: string;
   reason?: string;
+  /** Pets attending, as the customer reads them (no ids). */
+  pets?: BookingAppointmentPet[];
+}
+
+/** A pet on one of the customer's own appointments (GET /booking/appointments). */
+export interface BookingAppointmentPet {
+  name: string;
+  speciesName?: string;
 }
 
 /**
