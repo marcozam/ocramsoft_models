@@ -29,6 +29,8 @@ var ConsentType;
     ConsentType[ConsentType["Hospitalization"] = 4] = "Hospitalization";
     ConsentType[ConsentType["Euthanasia"] = 5] = "Euthanasia";
     ConsentType[ConsentType["Recording"] = 6] = "Recording";
+    /** Grooming and bath waiver, signed at every reception. */
+    ConsentType[ConsentType["Grooming"] = 7] = "Grooming";
 })(ConsentType || (exports.ConsentType = ConsentType = {}));
 exports.CONSENT_TYPE_LABELS = {
     [ConsentType.General]: 'Atención general y aviso de privacidad',
@@ -37,6 +39,7 @@ exports.CONSENT_TYPE_LABELS = {
     [ConsentType.Hospitalization]: 'Hospitalización',
     [ConsentType.Euthanasia]: 'Eutanasia',
     [ConsentType.Recording]: 'Grabación de la consulta',
+    [ConsentType.Grooming]: 'Estética y baño',
 };
 /** `ProblemaClinico.Estado`. */
 var ClinicalProblemStatus;

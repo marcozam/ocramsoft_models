@@ -18,7 +18,9 @@ export declare enum ConsentType {
     Surgery = 3,
     Hospitalization = 4,
     Euthanasia = 5,
-    Recording = 6
+    Recording = 6,
+    /** Grooming and bath waiver, signed at every reception. */
+    Grooming = 7
 }
 export declare const CONSENT_TYPE_LABELS: Record<ConsentType, string>;
 /**
