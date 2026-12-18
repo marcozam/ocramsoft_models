@@ -681,3 +681,10 @@ Moved from the gateway (`veterinarian/models/pet.ts`) and the web (`veterinarian
 |---|---|
 | `UserRole.ACCOUNTANT` | `accountant`, «Contador»: the account's external accountant. Sees issued and received invoices and works on the monthly declaration; never stamps, cancels or touches seals, the e.firma or another module |
 | `Permission.BILLING_DECLARATIONS_READ` / `_PREPARE` | Feature `billing.declarations`: see the monthly declarations; classify received invoices, adjust the fiscal profile and confirm a declaration (SIOS_AUTH `54_Upgrade_RolContador`) |
+
+### Signature of a team member (v5.21.1, `staff.ts`)
+
+| Type | Use |
+|---|---|
+| `StaffProfessional.signature` | Optional. The saved signature (data URL), only in GET /staff/{userPublicId}, so the edit screen opens with it; lists send just `hasSignature` |
+| `StaffCreateRequest.professional.clearSignature` | Optional. On PUT, removes the saved signature. Without it, an omitted `signature` keeps the saved one |
