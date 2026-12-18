@@ -38,6 +38,7 @@ export * from './entities/clinical-case';
 export * from './entities/clinical-case-timeline';
 export * from './entities/clinical-case-ai-analysis';
 export * from './entities/pet-record';
+export * from './entities/grooming';
 export * from './entities/pet';
 export * from './entities/booking';
 export * from './entities/company-config';

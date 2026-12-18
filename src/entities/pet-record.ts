@@ -27,6 +27,8 @@ export enum ConsentType {
   Hospitalization = 4,
   Euthanasia = 5,
   Recording = 6,
+  /** Grooming and bath waiver, signed at every reception. */
+  Grooming = 7,
 }
 
 export const CONSENT_TYPE_LABELS: Record<ConsentType, string> = {
@@ -36,6 +38,7 @@ export const CONSENT_TYPE_LABELS: Record<ConsentType, string> = {
   [ConsentType.Hospitalization]: 'Hospitalización',
   [ConsentType.Euthanasia]: 'Eutanasia',
   [ConsentType.Recording]: 'Grabación de la consulta',
+  [ConsentType.Grooming]: 'Estética y baño',
 };
 
 /**

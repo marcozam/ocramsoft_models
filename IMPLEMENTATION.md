@@ -754,3 +754,14 @@ Moved from the gateway (`veterinarian/models/pet.ts`) and the web (`veterinarian
 |---|---|
 | `UserRole.ACCOUNTANT` | `accountant`, «Contador»: the account's external accountant. Sees issued and received invoices and works on the monthly declaration; never stamps, cancels or touches seals, the e.firma or another module |
 | `Permission.BILLING_DECLARATIONS_READ` / `_PREPARE` | Feature `billing.declarations`: see the monthly declarations; classify received invoices, adjust the fiscal profile and confirm a declaration (SIOS_AUTH `54_Upgrade_RolContador`) |
+
+### Grooming and bath visits (v5.34.0, `grooming.ts`, `pet-record.ts`)
+
+| Type | Use |
+|---|---|
+| `GroomingStage` | Board column of a grooming visit: Waiting 1, InBath 2, Ready 3, Delivered 4, Cancelled 5 (`GROOMING_STAGE_LABELS`) |
+| `GroomingBoard` | GET /grooming/board?branchId&date: the day's grooming appointments nobody was received for yet (`GroomingArrival`) and the visits (`GroomingServiceSummary`) |
+| `GroomingService` | GET /grooming/services/{id}: alerts, authorizations, belongings, items, findings (`GroomingFinding`), photos (`GroomingFile`), stage times |
+| `CreateGroomingServiceRequest` | POST /grooming/services (reception), with the signed waiver (`GroomingWaiverRequest`, stored as a consent of type 7) |
+| `MoveGroomingStageRequest` / `FinishGroomingRequest` / `DeliverGroomingRequest` / `CancelGroomingRequest` | Bodies of the stage changes |
+| `ConsentType.Grooming` | 7, «Estética y baño» |
