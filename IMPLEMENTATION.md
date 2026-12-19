@@ -688,3 +688,10 @@ Moved from the gateway (`veterinarian/models/pet.ts`) and the web (`veterinarian
 |---|---|
 | `StaffProfessional.signature` | Optional. The saved signature (data URL), only in GET /staff/{userPublicId}, so the edit screen opens with it; lists send just `hasSignature` |
 | `StaffCreateRequest.professional.clearSignature` | Optional. On PUT, removes the saved signature. Without it, an omitted `signature` keeps the saved one |
+
+### Vet tutor and pet search (v5.21.3, `vet-search.ts`)
+
+| Type | Use |
+|---|---|
+| `VetOwnerPetSearchResult` | GET /veterinarian/search?q=: the vet screens' one search field in one call — `customers` (tutors, at most 50) and `pets` (at most 50, each with its primary owner) |
+| `VetSearchType` | `phone` (digits only, 7 or more: tutors by phone, no pets) or `name` (tutors and pets by name) |
