@@ -56,6 +56,7 @@ __exportStar(require("./entities/clinical-case-ai-analysis"), exports);
 __exportStar(require("./entities/pet-record"), exports);
 __exportStar(require("./entities/grooming"), exports);
 __exportStar(require("./entities/pet"), exports);
+__exportStar(require("./entities/vet-search"), exports);
 __exportStar(require("./entities/booking"), exports);
 __exportStar(require("./entities/company-config"), exports);
 __exportStar(require("./entities/online-store-checkout"), exports);

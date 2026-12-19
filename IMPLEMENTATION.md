@@ -765,3 +765,10 @@ Moved from the gateway (`veterinarian/models/pet.ts`) and the web (`veterinarian
 | `CreateGroomingServiceRequest` | POST /grooming/services (reception), with the signed waiver (`GroomingWaiverRequest`, stored as a consent of type 7) |
 | `MoveGroomingStageRequest` / `FinishGroomingRequest` / `DeliverGroomingRequest` / `CancelGroomingRequest` | Bodies of the stage changes |
 | `ConsentType.Grooming` | 7, «Estética y baño» |
+
+### Vet tutor and pet search (v5.35.0, `vet-search.ts`)
+
+| Type | Use |
+|---|---|
+| `VetOwnerPetSearchResult` | GET /veterinarian/search?q=: the vet screens' one search field in one call — `customers` (tutors, at most 50) and `pets` (at most 50, each with its primary owner) |
+| `VetSearchType` | `phone` (digits only, 7 or more: tutors by phone, no pets) or `name` (tutors and pets by name) |

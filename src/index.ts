@@ -40,6 +40,7 @@ export * from './entities/clinical-case-ai-analysis';
 export * from './entities/pet-record';
 export * from './entities/grooming';
 export * from './entities/pet';
+export * from './entities/vet-search';
 export * from './entities/booking';
 export * from './entities/company-config';
 export * from './entities/online-store-checkout';
