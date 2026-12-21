@@ -778,3 +778,12 @@ Moved from the gateway (`veterinarian/models/pet.ts`) and the web (`veterinarian
 | Type | Use |
 |---|---|
 | `MedicalTestFilesClassification` | POST /veterinarian/pets/{petId}/tests/classify-files: the AI reads the files (lab PDF, photos) before any test exists and says which test types each holds (`MedicalTestFileClassification.matches`, `MedicalTestFileMatch` with `enabled`, `confidence` high \| medium \| low, PDF `pages`, `reason`), plus the printed sample date and patient name (`patientNameMatches` is only a warning). Not stored |
+
+### Vaccination and deworming reminders (v5.37.0, `vaccination-reminder.ts`)
+
+| Type | Use |
+|---|---|
+| `VaccinationReminder` | GET /veterinarian/reminders: one per pet and kind (vaccine, rabies, dewormer), from the latest active application of that kind and its `nextApplicationDate`; with the primary tutor's phone, the pet's next appointment and the last notice |
+| `ReminderNotice`, `ReminderNoticeResult`, `ReminderNoticeChannel` | What the team recorded: notified (WhatsApp / phone), applied elsewhere, no longer a patient, postponed |
+| `CreateReminderNoticeRequest` | POST /veterinarian/reminders/notices: one notice for several applications (a tutor's pets) |
+| `VaccinationReminderSettings` | GET/PUT /veterinarian/reminders/settings: days before the due date (default 7) and the clinic's WhatsApp text |

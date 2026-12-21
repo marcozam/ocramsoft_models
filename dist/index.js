@@ -44,6 +44,7 @@ __exportStar(require("./http/api-response"), exports);
 __exportStar(require("./entities/payment"), exports);
 __exportStar(require("./entities/pos-session"), exports);
 __exportStar(require("./entities/pricing"), exports);
+__exportStar(require("./entities/vaccination-reminder"), exports);
 __exportStar(require("./entities/appointment"), exports);
 __exportStar(require("./entities/customer-auth"), exports);
 __exportStar(require("./entities/customer-pet"), exports);
