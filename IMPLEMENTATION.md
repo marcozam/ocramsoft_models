@@ -695,3 +695,11 @@ Moved from the gateway (`veterinarian/models/pet.ts`) and the web (`veterinarian
 |---|---|
 | `VetOwnerPetSearchResult` | GET /veterinarian/search?q=: the vet screens' one search field in one call — `customers` (tutors, at most 50) and `pets` (at most 50, each with its primary owner) |
 | `VetSearchType` | `phone` (digits only, 7 or more: tutors by phone, no pets) or `name` (tutors and pets by name) |
+### Vaccination and deworming reminders (v5.21.4, `vaccination-reminder.ts`)
+
+| Type | Use |
+|---|---|
+| `VaccinationReminder` | GET /veterinarian/reminders: one per pet and kind (vaccine, rabies, dewormer), from the latest active application of that kind and its `nextApplicationDate`; with the primary tutor's phone, the pet's next appointment and the last notice |
+| `ReminderNotice`, `ReminderNoticeResult`, `ReminderNoticeChannel` | What the team recorded: notified (WhatsApp / phone), applied elsewhere, no longer a patient, postponed |
+| `CreateReminderNoticeRequest` | POST /veterinarian/reminders/notices: one notice for several applications (a tutor's pets) |
+| `VaccinationReminderSettings` | GET/PUT /veterinarian/reminders/settings: days before the due date (default 7) and the clinic's WhatsApp text |
