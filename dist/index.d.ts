@@ -27,6 +27,7 @@ export * from './http/api-response';
 export * from './entities/payment';
 export * from './entities/pos-session';
 export * from './entities/pricing';
+export * from './entities/vaccination-reminder';
 export * from './entities/appointment';
 export * from './entities/customer-auth';
 export * from './entities/customer-pet';
