@@ -466,3 +466,50 @@ export interface MedicalTestAiInterpretation {
 
 /** Longest cancellation note (`EstudioClinico.NotaCancelacion nvarchar(300)`). */
 export const MEDICAL_TEST_CANCELLATION_NOTE_MAX_LENGTH = 300;
+
+/** How sure the AI is that a file holds a test type. */
+export type MedicalTestFileConfidence = 'high' | 'medium' | 'low';
+
+/** One test type found in an attached file. */
+export interface MedicalTestFileMatch {
+  testTypeId: number;
+  testTypeName: string;
+  /**
+   * The clinic has the type enabled. When `false` the test cannot be created
+   * until the type is enabled (PUT /veterinarian/settings/test-types/:id).
+   */
+  enabled: boolean;
+  confidence: MedicalTestFileConfidence;
+  /** PDF pages (1-based) that hold this test; empty = the whole file. */
+  pages: number[];
+  /** One short sentence on why, in Spanish («Dice "Biometría hemática"…»). */
+  reason: string;
+}
+
+/** What the AI read in one attached file, before any test exists. */
+export interface MedicalTestFileClassification {
+  /** Position of the file in the request (0-based, multipart order). */
+  index: number;
+  fileName: string;
+  /** Test types the file holds, most likely first; empty = not recognized. */
+  matches: MedicalTestFileMatch[];
+  /** Date the sample was taken, as printed (`yyyy-MM-dd`), when there is one. */
+  sampleDate: string | null;
+  /** Patient name printed on the document, when there is one. */
+  patientName: string | null;
+  /**
+   * `false` when the printed patient name does not look like the pet's
+   * (only a warning: labs misspell names); `null` when no name is printed.
+   */
+  patientNameMatches: boolean | null;
+}
+
+/**
+ * Answer of POST /veterinarian/pets/:petId/tests/classify-files: the test
+ * type of each file, so one test per type can be created. Not stored.
+ */
+export interface MedicalTestFilesClassification {
+  files: MedicalTestFileClassification[];
+  /** Model that answered, for the logs and the UI footnote. */
+  model: string;
+}
