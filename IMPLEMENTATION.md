@@ -772,3 +772,9 @@ Moved from the gateway (`veterinarian/models/pet.ts`) and the web (`veterinarian
 |---|---|
 | `VetOwnerPetSearchResult` | GET /veterinarian/search?q=: the vet screens' one search field in one call — `customers` (tutors, at most 50) and `pets` (at most 50, each with its primary owner) |
 | `VetSearchType` | `phone` (digits only, 7 or more: tutors by phone, no pets) or `name` (tutors and pets by name) |
+
+### Test type of attached files (v5.36.0, `medical-test.ts`)
+
+| Type | Use |
+|---|---|
+| `MedicalTestFilesClassification` | POST /veterinarian/pets/{petId}/tests/classify-files: the AI reads the files (lab PDF, photos) before any test exists and says which test types each holds (`MedicalTestFileClassification.matches`, `MedicalTestFileMatch` with `enabled`, `confidence` high \| medium \| low, PDF `pages`, `reason`), plus the printed sample date and patient name (`patientNameMatches` is only a warning). Not stored |
