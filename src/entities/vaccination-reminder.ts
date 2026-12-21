@@ -30,7 +30,7 @@ export interface ReminderNotice {
  * pet and kind. GET /veterinarian/reminders.
  */
 export interface VaccinationReminder {
-  /** The application the due date comes from (PublicId); notices attach to it. */
+  /** The application the due date comes from (its id, as the applications API exposes it); notices attach to it. */
   applicationId: string;
   kind: HealthApplicationKind;
   petId: string;
@@ -41,7 +41,7 @@ export interface VaccinationReminder {
   appliedDate: string | null;
   /** When the next one is due (`YYYY-MM-DD`). */
   dueDate: string;
-  /** Primary tutor; `null` when the pet has none. */
+  /** Primary tutor's contact (customer) id; `null` when the pet has none. */
   tutorId: string | null;
   tutorName: string | null;
   tutorPhone: string | null;
