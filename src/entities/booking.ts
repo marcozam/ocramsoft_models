@@ -23,6 +23,12 @@ export interface BookingAvailabilityWeek {
   weekStart: string;
   /** Appointment duration (minutes) the slots were computed for. */
   durationMinutes: number;
+  /**
+   * IANA zone of the branch the slots belong to (e.g. `America/Tijuana`);
+   * show slot times in it, not in the device's zone. Absent or `null`: the
+   * branch has none.
+   */
+  timeZone?: string | null;
   days: BookingAvailabilityDay[];
 }
 
@@ -33,6 +39,8 @@ export interface BookingAvailabilityWeek {
 export interface BookingAppointment {
   id: string;
   branchName?: string;
+  /** IANA zone of the appointment's branch; show `start` / `end` in it. */
+  timeZone?: string | null;
   /** ISO 8601 start datetime. */
   start: string;
   /** ISO 8601 end datetime. */
