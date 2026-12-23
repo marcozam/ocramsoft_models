@@ -787,3 +787,7 @@ Moved from the gateway (`veterinarian/models/pet.ts`) and the web (`veterinarian
 | `ReminderNotice`, `ReminderNoticeResult`, `ReminderNoticeChannel` | What the team recorded: notified (WhatsApp / phone), applied elsewhere, no longer a patient, postponed |
 | `CreateReminderNoticeRequest` | POST /veterinarian/reminders/notices: one notice for several applications (a tutor's pets) |
 | `VaccinationReminderSettings` | GET/PUT /veterinarian/reminders/settings: days before the due date (default 7) and the clinic's WhatsApp text |
+
+### Booking times in the branch zone (v5.38.0, `booking.ts`)
+
+`BookingAvailabilityWeek.timeZone` and `BookingAppointment.timeZone` are optional. Each holds the IANA zone of the branch, for example `America/Tijuana`. The customer portal shows slot and appointment times in that zone, not in the device's zone. When the value is `null` or absent, the branch has no zone and the portal falls back to the device's zone.
