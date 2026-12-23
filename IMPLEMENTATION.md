@@ -695,3 +695,7 @@ Moved from the gateway (`veterinarian/models/pet.ts`) and the web (`veterinarian
 |---|---|
 | `VetOwnerPetSearchResult` | GET /veterinarian/search?q=: the vet screens' one search field in one call — `customers` (tutors, at most 50) and `pets` (at most 50, each with its primary owner) |
 | `VetSearchType` | `phone` (digits only, 7 or more: tutors by phone, no pets) or `name` (tutors and pets by name) |
+
+### Booking times in the branch zone (v5.21.6, `booking.ts`)
+
+`BookingAvailabilityWeek.timeZone` and `BookingAppointment.timeZone` are optional fields. Each holds the IANA zone of the branch, for example `America/Tijuana`. The customer portal shows slot and appointment times in that zone, not in the device's zone. When the value is `null` or absent, the branch has no zone and the portal uses the device's zone.
